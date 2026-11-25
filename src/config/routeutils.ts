@@ -81,7 +81,7 @@ export const ROUTES = {
   },
 
   STAFF: {
-    LOGIN: "/staff-login",
+    LOGIN: "/staff/login",
     DASHBOARD: "/staff/dashboard",
   },
 

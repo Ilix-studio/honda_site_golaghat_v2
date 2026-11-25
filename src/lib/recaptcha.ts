@@ -1,7 +1,15 @@
 import { RecaptchaVerifier } from "firebase/auth";
 import { auth } from "./firebase";
 
-const verifierStore = new Map<string, RecaptchaVerifier>();
+interface StoredVerifier {
+  verifier: RecaptchaVerifier;
+  /** The element the caller handed us — kept so a recreate can find it again. */
+  container: HTMLElement;
+  /** Throwaway child the widget actually renders into. */
+  host: HTMLElement;
+}
+
+const verifierStore = new Map<string, StoredVerifier>();
 
 export const createRecaptchaVerifier = (
   containerId: string,
@@ -13,34 +21,48 @@ export const createRecaptchaVerifier = (
 
   const existing = verifierStore.get(containerId);
   if (existing) {
-    return existing;
+    return existing.verifier;
   }
 
+  // Firebase renders an invisible widget straight into the element it is
+  // given, and its clear() only removes the DOM for *visible* widgets. Reusing
+  // the same element for the next verifier then makes grecaptcha throw
+  // "reCAPTCHA has already been rendered in this element". Each verifier gets
+  // its own fresh child so a recreate always renders into an untouched node.
+  const host = document.createElement("div");
+  containerElement.appendChild(host);
+
   try {
-    const verifier = new RecaptchaVerifier(auth, containerElement, {
+    const verifier = new RecaptchaVerifier(auth, host, {
       size: "invisible",
       callback: () => undefined,
       "expired-callback": () => undefined,
     });
 
-    verifierStore.set(containerId, verifier);
+    verifierStore.set(containerId, {
+      verifier,
+      container: containerElement,
+      host,
+    });
     return verifier;
   } catch (error) {
+    host.remove();
     console.error("Recaptcha initialization failed:", error);
     return null;
   }
 };
 
 export const clearRecaptchaVerifier = (containerId: string) => {
-  const verifier = verifierStore.get(containerId);
+  const stored = verifierStore.get(containerId);
 
-  if (verifier) {
+  if (stored) {
     try {
-      verifier.clear();
+      stored.verifier.clear();
     } catch (error) {
       console.warn("Failed to clear reCAPTCHA verifier:", error);
     }
 
+    stored.host.remove();
     verifierStore.delete(containerId);
   }
 };
@@ -54,7 +76,11 @@ export const clearRecaptchaVerifier = (containerId: string) => {
  * this instead of reusing the ref before every retry/resend.
  */
 export const recreateRecaptchaVerifier = (containerId: string) => {
+  // `containerId` is a store key, not necessarily a DOM id (CustomerLogin keys
+  // it "customer-otp" on #recaptcha-container), so prefer the stored element.
+  const containerElement =
+    verifierStore.get(containerId)?.container ??
+    document.getElementById(containerId);
   clearRecaptchaVerifier(containerId);
-  const containerElement = document.getElementById(containerId);
   return createRecaptchaVerifier(containerId, containerElement);
 };

@@ -29,16 +29,13 @@ setPersistence(auth, browserLocalPersistence).catch((error) => {
   console.error("Error setting persistence:", error);
 });
 
-// Development settings
-if (typeof window !== "undefined") {
-  if (
-    window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1"
-  ) {
-    auth.settings.appVerificationDisabledForTesting = true;
-  } else {
-    auth.settings.appVerificationDisabledForTesting = false;
-  }
-}
+// Test mode swaps reCAPTCHA for a mock that never fails, which once hid a
+// production-only OTP bug. Localhost now runs the real reCAPTCHA like every
+// other host (Firebase console test phone numbers still work with it). Opt
+// back into the mock with VITE_FIREBASE_MOCK_RECAPTCHA=true — dev builds only,
+// since mock tokens would break OTP login for every real number in production.
+auth.settings.appVerificationDisabledForTesting =
+  import.meta.env.DEV &&
+  import.meta.env.VITE_FIREBASE_MOCK_RECAPTCHA === "true";
 
 export { app, auth };

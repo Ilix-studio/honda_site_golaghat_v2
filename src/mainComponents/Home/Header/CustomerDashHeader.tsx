@@ -5,7 +5,7 @@ import { User, LogOut, Home, Wrench, Phone, ArrowLeft } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAppDispatch } from "@/hooks/redux";
 import { useAuthForCustomer } from "@/hooks/useAuthforCustomer";
-import { clearAuthState } from "@/redux-store/authHelpers";
+import { clearAuthState, setPostLogoutPath } from "@/redux-store/authHelpers";
 import { addNotification } from "@/redux-store/slices/uiSlice";
 import NotificationBell from "@/mainComponents/shared/NotificationBell";
 
@@ -81,6 +81,7 @@ export function CustomerDashHeader() {
   }, [isAuthenticated, firebaseToken, navigate]);
 
   const handleLogout = async () => {
+    setPostLogoutPath("/");
     try {
       // The full teardown, not just the customerAuth slice: this also signs out
       // of Firebase, whose own session would otherwise re-mint an ID token on

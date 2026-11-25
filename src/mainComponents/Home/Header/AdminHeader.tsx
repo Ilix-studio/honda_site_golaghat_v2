@@ -3,7 +3,7 @@ import { LogOut, ArrowLeft, Menu } from "lucide-react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { selectAuth } from "@/redux-store/slices/authSlice";
-import { clearAuthState } from "@/redux-store/authHelpers";
+import { clearAuthState, setPostLogoutPath } from "@/redux-store/authHelpers";
 import { addNotification } from "@/redux-store/slices/uiSlice";
 import { useLogoutSuperAdminMutation } from "@/redux-store/services/adminApi";
 import NotificationBell from "@/mainComponents/shared/NotificationBell";
@@ -204,6 +204,7 @@ const AdminHeader = () => {
   };
 
   const handleLogout = async () => {
+    setPostLogoutPath("/");
     closeMenu();
     try {
       const result = await logoutAdmin().unwrap();

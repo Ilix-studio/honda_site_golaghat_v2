@@ -11,7 +11,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 
 import { selectAuth } from "@/redux-store/slices/authSlice";
-import { clearAuthState } from "@/redux-store/authHelpers";
+import { clearAuthState, setPostLogoutPath } from "@/redux-store/authHelpers";
 import { addNotification } from "@/redux-store/slices/uiSlice";
 import { useLogoutUserMutation } from "@/redux-store/services/adminApi";
 import NotificationBell from "@/mainComponents/shared/NotificationBell";
@@ -90,6 +90,7 @@ const StaffHeader = () => {
   }, [isAuthenticated, navigate]);
 
   const handleLogout = async () => {
+    setPostLogoutPath("/staff/login");
     setIsMenuOpen(false);
     try {
       const result = await logoutBranchManager().unwrap();
@@ -111,7 +112,7 @@ const StaffHeader = () => {
       // before the purge resolves is what let a stale token bleed into the next
       // role's login.
       await clearAuthState(dispatch);
-      navigate("/manager-login", { replace: true });
+      navigate("/staff/login", { replace: true });
     }
   };
 

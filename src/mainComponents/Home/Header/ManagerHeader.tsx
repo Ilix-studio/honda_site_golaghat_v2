@@ -11,7 +11,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 
 import { selectAuth } from "@/redux-store/slices/authSlice";
-import { clearAuthState } from "@/redux-store/authHelpers";
+import { clearAuthState, setPostLogoutPath } from "@/redux-store/authHelpers";
 import { addNotification } from "@/redux-store/slices/uiSlice";
 import { useLogoutUserMutation } from "@/redux-store/services/adminApi";
 import NotificationBell from "@/mainComponents/shared/NotificationBell";
@@ -252,6 +252,7 @@ const ManagerHeader = () => {
   }, [isAuthenticated, navigate]);
 
   const handleLogout = async () => {
+    setPostLogoutPath("/manager-login");
     setIsMenuOpen(false);
     try {
       const result = await logoutBranchManager().unwrap();

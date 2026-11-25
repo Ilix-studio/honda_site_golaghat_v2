@@ -1,6 +1,25 @@
 import { apiSlice } from "./apiSlice";
 import { User, UserBranch, loginSuccess } from "../slices/authSlice";
-import { clearAuthState } from "../authHelpers";
+import { announceNewSession, clearAuthState } from "../authHelpers";
+import type { AppDispatch } from "../store";
+
+/**
+ * Every admin/staff login goes through here. Logging in over an existing
+ * session (switching roles in one browser profile without logging out) kept
+ * the previous role's cached responses, so the new dashboard rendered the old
+ * role's data until each query refetched. Must stay synchronous up to
+ * loginSuccess: the login form navigates as soon as the mutation resolves,
+ * and an await here would let that land while still logged out.
+ */
+const startAdminSession = (
+  dispatch: AppDispatch,
+  user: User,
+  token: string,
+) => {
+  dispatch(apiSlice.util.resetApiState());
+  dispatch(loginSuccess({ user, token }));
+  void announceNewSession().catch(() => undefined);
+};
 
 // ─── Request Types ───────────────────────────────────────────────────────────
 
@@ -138,6 +157,8 @@ export interface StaffLoginResponse extends BaseResponse {
 
 export interface OtpPhoneCheckResponse extends BaseResponse {
   exists: boolean;
+  /** Absent from backends deployed before it was added — treat as active. */
+  active?: boolean;
 }
 
 export interface OtpLoginResponse extends BaseResponse {
@@ -278,7 +299,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               email: data.data.email,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Super-Admin login failed:", error);
@@ -306,7 +327,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               branch: data.data.branch,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Branch-Admin login failed:", error);
@@ -334,7 +355,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               branch: data.data.branch,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Service-Admin login failed:", error);
@@ -362,7 +383,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               branch: data.data.branch,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Part-Admin login failed:", error);
@@ -390,7 +411,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               phoneNumber: data.data.phoneNumber,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Developer login failed:", error);
@@ -416,7 +437,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               position: data.data.position,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Staff login failed:", error);
@@ -451,7 +472,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               position: data.data.position,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("OTP login failed:", error);

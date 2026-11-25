@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../redux-store/store";
+import { getPostLogoutPath } from "../redux-store/authHelpers";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -72,7 +73,7 @@ const ROLE_LOGIN_PATHS: Record<string, string> = {
   "service-admin": "/service-admin/login",
   "part-admin": "/part-admin/login",
   developer: "/developer/login",
-  staff: "/staff-login",
+  staff: "/staff/login",
   "branch-admin-or-super-admin": "/admin/login",
   "service-admin-or-super-admin": "/admin/login",
   "part-admin-or-super-admin": "/admin/login",
@@ -99,6 +100,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     authState?.isAuthenticated || customerAuthState?.isAuthenticated || false;
 
   const user = authState?.user || customerAuthState?.customer || null;
+
+  // Whether the last committed render was signed in — i.e. whether a session
+  // that is gone now ended while this page was open (see getPostLogoutPath).
+  const wasAuthenticatedRef = useRef(isAuthenticated);
+  useEffect(() => {
+    wasAuthenticatedRef.current = isAuthenticated;
+  });
 
   // Admin session ALWAYS takes priority.
   // After CustomerSignUp, both authState.user (Branch-Admin) and
@@ -144,7 +152,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (!isAuthenticated || !user) {
     const loginPath =
-      redirectTo || ROLE_LOGIN_PATHS[requiredRole || "admin"] || "/admin/login";
+      (wasAuthenticatedRef.current && getPostLogoutPath()) ||
+      redirectTo ||
+      ROLE_LOGIN_PATHS[requiredRole || "admin"] ||
+      "/admin/login";
 
     return (
       <Navigate to={loginPath} state={{ from: location.pathname }} replace />
