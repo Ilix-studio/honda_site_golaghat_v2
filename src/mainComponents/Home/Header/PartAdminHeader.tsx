@@ -49,7 +49,6 @@ const PartAdminHeader = () => {
 
   const currentRoute = routeConfig[location.pathname] || {
     title: "Parts Admin",
-    subtitle: "Honda Dealership Management",
   };
 
   useEffect(() => {

@@ -77,8 +77,10 @@ export const selectIsServiceAdmin = (state: RootState) =>
   state.auth.isAuthenticated && state.auth.user?.role === "Service-Admin";
 export const selectIsPartAdmin = (state: RootState) =>
   state.auth.isAuthenticated && state.auth.user?.role === "Part-Admin";
-export const selectIsStaff = (state: RootState) =>
-  state.auth.isAuthenticated && state.auth.user?.role === "Staff";
+export const selectIsSales = (state: RootState) =>
+  state.auth.isAuthenticated && state.auth.user?.role === "Sales";
+export const selectIsFinance = (state: RootState) =>
+  state.auth.isAuthenticated && state.auth.user?.role === "Finance";
 export const selectUserRole = (state: RootState) => state.auth.user?.role;
 export const selectUserBranch = (state: RootState) => state.auth.user?.branch;
 

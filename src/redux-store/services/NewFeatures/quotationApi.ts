@@ -64,7 +64,7 @@ export interface Quotation {
   isExpired: boolean;
   expiredAt?: string;
   expiredReason?: string;
-  createdByRole: "Branch-Admin" | "Staff";
+  createdByRole: "Branch-Admin" | "Sales" | "Staff"; // "Staff" = rows created before the rename
   branch: string | { _id: string; branchName: string; address?: string };
   createdAt: string;
   updatedAt: string;

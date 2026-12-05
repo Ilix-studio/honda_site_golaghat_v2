@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Routes, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import "./App.css";
 
@@ -48,7 +48,8 @@ import {
   createServiceAdminRoute,
   createPartAdminRoute,
   createDeveloperRoute,
-  createStaffRoute,
+  createSalesRoute,
+  createFinanceRoute,
 } from "./config/routeHelpers";
 
 import { usePageTitle } from "./hooks/usePageTitle";
@@ -59,9 +60,13 @@ import {
   serviceAdminRoutes,
 } from "./config/MainRouteConfigs/serviceAdmins.routes";
 import {
-  staffAuthRoutes,
-  staffRoutes,
-} from "./config/MainRouteConfigs/staff.routes";
+  salesAuthRoutes,
+  salesRoutes,
+} from "./config/MainRouteConfigs/sales.routes";
+import {
+  financeAuthRoutes,
+  financeRoutes,
+} from "./config/MainRouteConfigs/finance.routes";
 import {
   partAdminAuthRoutes,
   partAdminRoutes,
@@ -194,14 +199,28 @@ const App: React.FC = () => {
         {serviceAdminRoutes.map(({ path, component }) =>
           createServiceAdminRoute(path, component),
         )}
-        {/* STAFF ADMIN AUTH — login page, no header */}
-        {staffAuthRoutes.map(({ path, component }) =>
+        {/* Legacy "Staff" URLs — the role is now Sales */}
+        <Route path='/staff/login' element={<Navigate to='/sales/login' replace />} />
+        <Route path='/staff/dashboard' element={<Navigate to='/sales/dashboard' replace />} />
+
+        {/* SALES AUTH — login page, no header */}
+        {salesAuthRoutes.map(({ path, component }) =>
           createAuthRoute(path, component),
         )}
 
-        {/* STAFF — protected, staff header */}
-        {staffRoutes.map(({ path, component }) =>
-          createStaffRoute(path, component),
+        {/* SALES — protected, sales header */}
+        {salesRoutes.map(({ path, component }) =>
+          createSalesRoute(path, component),
+        )}
+
+        {/* FINANCE AUTH — login page, no header */}
+        {financeAuthRoutes.map(({ path, component }) =>
+          createAuthRoute(path, component),
+        )}
+
+        {/* FINANCE — protected, finance header */}
+        {financeRoutes.map(({ path, component }) =>
+          createFinanceRoute(path, component),
         )}
 
         {/* PART ADMIN AUTH — login page, no header */}

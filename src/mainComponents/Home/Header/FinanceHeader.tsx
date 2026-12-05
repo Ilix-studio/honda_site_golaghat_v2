@@ -28,49 +28,34 @@ const routeConfig: Record<
     menuItems?: Array<{ label: string; href: string }>;
   }
 > = {
-  "/staff/dashboard": {
-    title: "Staff Dashboard",
-    subtitle: "",
+  "/finance-team/dashboard": { title: "Finance Dashboard", subtitle: "" },
+  "/finance-team/sale-forms": {
+    title: "Sale Forms",
+    subtitle: "Final check and down payment",
+    showBack: true,
+    backTo: "/finance-team/dashboard",
   },
-  "/staff/quotations": {
+  "/finance-team/quotations": {
     title: "Quotation Maker",
     subtitle: "",
     showBack: true,
-    backTo: "/staff/dashboard",
+    backTo: "/finance-team/dashboard",
   },
-  "/staff/profile": {
+  "/finance-team/apply-leave": {
+    title: "Apply Leave",
+    subtitle: "",
+    showBack: true,
+    backTo: "/finance-team/dashboard",
+  },
+  "/finance-team/profile": {
     title: "Profile",
     subtitle: "",
     showBack: true,
-    backTo: "/staff/dashboard",
-  },
-  "/staff/finanace-query": {
-    title: "Finance Enquiry",
-    subtitle: "Finance applications for your branch",
-    showBack: true,
-    backTo: "/staff/dashboard",
-  },
-  "/staff/any-messages": {
-    title: "Messages by Users",
-    subtitle: "",
-    showBack: true,
-    backTo: "/staff/dashboard",
-  },
-  "/staff/accident-reports": {
-    title: "Accident Reports",
-    subtitle: "Reports filed at your branch",
-    showBack: true,
-    backTo: "/staff/dashboard",
-  },
-  "/staff/counter-sale": {
-    title: "Counter Sales Reports",
-    subtitle: "",
-    showBack: true,
-    backTo: "/staff/dashboard",
+    backTo: "/finance-team/dashboard",
   },
 };
 
-const StaffHeader = () => {
+const FinanceHeader = () => {
   const { t } = useLanguage();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -81,16 +66,16 @@ const StaffHeader = () => {
     useLogoutUserMutation();
 
   const currentRoute = routeConfig[location.pathname] || {
-    title: "Staff Access",
-    subtitle: "Honda Dealership Management",
+    showBack: true,
+    title: "Sale Form",
   };
 
   useEffect(() => {
-    if (!isAuthenticated) navigate("/staff/login");
+    if (!isAuthenticated) navigate("/finance-team/login");
   }, [isAuthenticated, navigate]);
 
   const handleLogout = async () => {
-    setPostLogoutPath("/staff/login");
+    setPostLogoutPath("/finance-team/login");
     setIsMenuOpen(false);
     try {
       const result = await logoutBranchManager().unwrap();
@@ -112,7 +97,7 @@ const StaffHeader = () => {
       // before the purge resolves is what let a stale token bleed into the next
       // role's login.
       await clearAuthState(dispatch);
-      navigate("/staff/login", { replace: true });
+      navigate("/finance-team/login", { replace: true });
     }
   };
 
@@ -128,14 +113,14 @@ const StaffHeader = () => {
           <div className='flex items-center gap-3'>
             {/* Logo mark */}
             <Link
-              to='/staff/dashboard'
+              to='/finance-team/dashboard'
               className='flex items-center gap-2 shrink-0'
             >
               <div className='w-7 h-7 rounded-lg bg-black flex items-center justify-center'>
                 <span className='text-white text-xs font-black'>T</span>
               </div>
               <span className='text-sm font-black text-black tracking-tight hidden sm:block'>
-                Tsangpool <span className='text-red-500'>Staff</span>
+                Tsangpool <span className='text-red-500'>Finance</span>
               </span>
             </Link>
 
@@ -225,4 +210,4 @@ const StaffHeader = () => {
   );
 };
 
-export default StaffHeader;
+export default FinanceHeader;

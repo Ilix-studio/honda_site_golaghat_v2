@@ -329,11 +329,11 @@ const LoginSuperAdmin = () => {
               </Link>
 
               <Link
-                to='/staff/login'
+                to='/sales/login'
                 className='flex items-center gap-2 text-gray-800 underline transition-colors'
               >
                 <ArrowLeft className='w-4 h-4' />
-                Sign in as Staff Account
+                Sign in as Sales Account
               </Link>
 
               <Link

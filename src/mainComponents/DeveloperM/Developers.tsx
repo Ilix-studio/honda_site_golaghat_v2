@@ -46,6 +46,7 @@ import {
   useGetAllDevelopersQuery,
 } from "@/redux-store/services/adminApi";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { nameError, emailError, phoneError } from "@/lib/userValidation";
 
 interface CreateDeveloperForm {
   name: string;
@@ -123,21 +124,13 @@ export default function Developers() {
   const validateForm = (): boolean => {
     const errors: Partial<Record<keyof CreateDeveloperForm, string>> = {};
 
-    if (!formData.name.trim()) errors.name = "Name is required";
+    const nameErr = nameError(formData.name);
+    if (nameErr) errors.name = nameErr;
 
-    if (!formData.email.trim()) {
-      errors.email = "Email is required";
-    } else if (
-      !/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(formData.email)
-    ) {
-      errors.email = "Invalid email format";
-    }
-
-    if (!formData.phoneNumber.trim()) {
-      errors.phoneNumber = "Phone number is required";
-    } else if (!/^[6-9]\d{9}$/.test(formData.phoneNumber)) {
-      errors.phoneNumber = "Enter a valid 10-digit phone number";
-    }
+    const emailErr = emailError(formData.email);
+    if (emailErr) errors.email = emailErr;
+    const phoneErr = phoneError(formData.phoneNumber);
+    if (phoneErr) errors.phoneNumber = phoneErr;
 
     setFormErrors(errors);
     return Object.keys(errors).length === 0;

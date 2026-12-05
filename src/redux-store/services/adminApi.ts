@@ -419,9 +419,9 @@ export const adminAuthApi = apiSlice.injectEndpoints({
       },
     }),
 
-    loginStaff: builder.mutation<StaffLoginResponse, ApplicationLoginRequest>({
+    loginSales: builder.mutation<StaffLoginResponse, ApplicationLoginRequest>({
       query: (credentials) => ({
-        url: "/auth/staff/login",
+        url: "/auth/sales/login",
         method: "POST",
         body: credentials,
       }),
@@ -440,7 +440,36 @@ export const adminAuthApi = apiSlice.injectEndpoints({
             startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
-          console.error("Staff login failed:", error);
+          console.error("Sales login failed:", error);
+        }
+      },
+    }),
+
+    loginFinance: builder.mutation<StaffLoginResponse, ApplicationLoginRequest>({
+      query: (credentials) => ({
+        url: "/auth/finance/login",
+        method: "POST",
+        body: credentials,
+      }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data.success) {
+            startAdminSession(
+              dispatch,
+              {
+                id: data.data.id,
+                name: data.data.name,
+                phoneNumber: data.data.phoneNumber,
+                branch: data.data.branch,
+                position: data.data.position,
+                role: data.data.role,
+              },
+              data.data.token,
+            );
+          }
+        } catch (error) {
+          console.error("Finance login failed:", error);
         }
       },
     }),
@@ -662,12 +691,12 @@ export const adminAuthApi = apiSlice.injectEndpoints({
     }),
 
     // ═════════════════════════════════════════════════════════════════════
-    // USER MANAGEMENT — STAFF — /api/users/*
+    // USER MANAGEMENT — SALES (+ FINANCE below) — /api/users/*
     // ═════════════════════════════════════════════════════════════════════
 
     createStaff: builder.mutation<CreatedUserResponse, CreateStaffRequest>({
       query: (data) => ({
-        url: "/users/staff",
+        url: "/users/sales",
         method: "POST",
         body: data,
       }),
@@ -681,17 +710,38 @@ export const adminAuthApi = apiSlice.injectEndpoints({
           searchParams.append("branch", params.branch);
         }
         const qs = searchParams.toString();
-        return `/users/staff${qs ? `?${qs}` : ""}`;
+        return `/users/sales${qs ? `?${qs}` : ""}`;
       },
       providesTags: ["Staff"],
     }),
 
     deleteStaff: builder.mutation<BaseResponse, string>({
       query: (id) => ({
-        url: `/users/staff/${id}`,
+        url: `/users/sales/${id}`,
         method: "DELETE",
       }),
       invalidatesTags: ["Staff"],
+    }),
+
+    createFinance: builder.mutation<CreatedUserResponse, CreateStaffRequest>({
+      query: (data) => ({ url: "/users/finance", method: "POST", body: data }),
+      invalidatesTags: ["Finance"],
+    }),
+
+    getAllFinance: builder.query<UserListResponse, { branch?: string } | void>({
+      query: (params) => {
+        const qs = new URLSearchParams();
+        if (params && "branch" in params && params.branch)
+          qs.append("branch", params.branch);
+        const s = qs.toString();
+        return `/users/finance${s ? `?${s}` : ""}`;
+      },
+      providesTags: ["Finance"],
+    }),
+
+    deleteFinance: builder.mutation<BaseResponse, string>({
+      query: (id) => ({ url: `/users/finance/${id}`, method: "DELETE" }),
+      invalidatesTags: ["Finance"],
     }),
   }),
 });
@@ -703,7 +753,8 @@ export const {
   useLoginServiceAdminMutation,
   useLoginPartAdminMutation,
   useLoginDeveloperMutation,
-  useLoginStaffMutation,
+  useLoginSalesMutation,
+  useLoginFinanceMutation,
   useCheckOtpPhoneMutation,
   useOtpLoginMutation,
   // Logout
@@ -732,4 +783,8 @@ export const {
   useCreateStaffMutation,
   useGetAllStaffQuery,
   useDeleteStaffMutation,
+  // Finance management
+  useCreateFinanceMutation,
+  useGetAllFinanceQuery,
+  useDeleteFinanceMutation,
 } = adminAuthApi;

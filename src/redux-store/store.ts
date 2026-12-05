@@ -3,6 +3,7 @@ import { setupListeners } from "@reduxjs/toolkit/query";
 import {
   persistStore,
   persistReducer,
+  createMigrate,
   FLUSH,
   REHYDRATE,
   PAUSE,
@@ -38,10 +39,21 @@ import { apiSlice } from "./services/apiSlice";
 // Create IndexedDB storage for redux-persist
 const idbStorage = createIdbStorage("honda-golaghat-app-madebyilix");
 
+// v2: the "Staff" role was renamed "Sales". A staff member who is still signed
+// in carries role "Staff" in the persisted blob, which no route guard accepts
+// any more — rewrite it instead of stranding them on a redirect loop.
+const migrations = {
+  2: (state: any) =>
+    state?.auth?.user?.role === "Staff"
+      ? { ...state, auth: { ...state.auth, user: { ...state.auth.user, role: "Sales" } } }
+      : state,
+};
+
 // Configure persist options for our root reducer
 const persistConfig = {
   key: "root",
-  version: 1,
+  version: 2,
+  migrate: createMigrate(migrations as any, { debug: false }),
   storage: idbStorage,
   whitelist: ["auth", "customerAuth", "comparison", "ui"],
   blacklist: ["api"], // Don't persist API cache

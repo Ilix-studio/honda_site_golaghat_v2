@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ChevronRight,
@@ -71,9 +71,8 @@ const NAV: NavSection[] = [
       {
         label: "Team",
         children: [
-          { label: "Service Admins", href: "/manager/service-admins" },
-          { label: "Part Admins", href: "/manager/part-admins" },
-          { label: "Staff", href: "/manager/staff" },
+          { label: "Assign Role", href: "/manager/assign-role" },
+          { label: "Sale Forms", href: "/manager/sale-forms" },
         ],
       },
       { label: "Apply Leave", href: "/manager/apply-leave" },
@@ -92,6 +91,19 @@ const HIDDEN_ON = [
   "/manager/get/all-stock",
   "/customers/new",
 ];
+
+const POS_KEY = "branch-menu-button-y";
+/** Pointer travel (px) below which a press still counts as a click. */
+const DRAG_THRESHOLD = 5;
+
+const readSavedY = (): number | null => {
+  try {
+    const v = Number(localStorage.getItem(POS_KEY));
+    return Number.isFinite(v) && v > 0 ? v : null;
+  } catch {
+    return null;
+  }
+};
 
 /** Does this node, or anything under it, point at the current page? */
 const containsPath = (node: NavNode, pathname: string): boolean =>
@@ -172,6 +184,52 @@ function NavItem({
 export default function BranchSidebar() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  // Vertical centre of the button in px; null = the default, mid-screen.
+  const [y, setY] = useState<number | null>(readSavedY);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const drag = useRef({ startY: 0, startCentre: 0, moved: false });
+
+  const clampY = (v: number) => {
+    const half = (btnRef.current?.offsetHeight ?? 48) / 2;
+    return Math.min(Math.max(v, half + 8), window.innerHeight - half - 8);
+  };
+
+  // A saved position can fall off a shorter window.
+  useEffect(() => {
+    const onResize = () => setY((cur) => (cur === null ? cur : clampY(cur)));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    drag.current = {
+      startY: e.clientY,
+      startCentre: rect.top + rect.height / 2,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const dy = e.clientY - drag.current.startY;
+    if (!drag.current.moved && Math.abs(dy) < DRAG_THRESHOLD) return;
+    drag.current.moved = true;
+    setY(clampY(drag.current.startCentre + dy));
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId))
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    if (drag.current.moved && y !== null) {
+      try {
+        localStorage.setItem(POS_KEY, String(Math.round(y)));
+      } catch {
+        /* position just won't persist */
+      }
+    }
+  };
 
   if (HIDDEN_ON.includes(pathname.replace(/\/+$/, ""))) return null;
 
@@ -179,9 +237,23 @@ export default function BranchSidebar() {
     <>
       <button
         type='button'
-        onClick={() => setOpen(true)}
+        ref={btnRef}
+        onClick={() => {
+          // The release after a drag must not also open the menu.
+          if (drag.current.moved) {
+            drag.current.moved = false;
+            return;
+          }
+          setOpen(true);
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        style={{ top: y ?? "50%", touchAction: "none" }}
+        title='Click to open — drag up or down to move'
         aria-label='Open navigation menu'
-        className='fixed left-0 top-1/2 z-40 flex -translate-y-1/2 items-center gap-1.5 rounded-r-xl border border-l-0 border-gray-700 bg-gray-900 px-2 py-3 text-white shadow-lg transition-colors hover:bg-gray-700'
+        className='fixed left-0 z-40 cursor-grab select-none active:cursor-grabbing flex -translate-y-1/2 items-center gap-1.5 rounded-r-xl border border-l-0 border-gray-700 bg-gray-900 px-2 py-3 text-white shadow-lg transition-colors hover:bg-gray-700'
       >
         <PanelLeftOpen className='h-4 w-4' />
         <span className='hidden text-xs font-medium sm:inline'>Menu</span>

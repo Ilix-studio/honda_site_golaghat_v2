@@ -83,7 +83,6 @@ const ServiceAdminsHeader = () => {
 
   const currentRoute = routeConfig[location.pathname] || {
     title: "Service Admin",
-    subtitle: "Honda Dealership Management",
   };
 
   useEffect(() => {

@@ -29,7 +29,7 @@ import {
 } from "@/redux-store/services/accidentReportApi";
 import { useGetBranchesQuery } from "@/redux-store/services/branchApi";
 import { useAppSelector } from "@/hooks/redux";
-import { selectIsStaff } from "@/redux-store/slices/authSlice";
+import { selectIsSales } from "@/redux-store/slices/authSlice";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -90,7 +90,7 @@ const GetAllAccidentReports = ({
   basePath = "/accident-reports",
 }: GetAllAccidentReportsProps = {}) => {
   const navigate = useNavigate();
-  const isStaff = useAppSelector(selectIsStaff);
+  const isSales = useAppSelector(selectIsSales);
 
   const [filters, setFilters] = useState<AccidentReportFilters>({
     page: 1,
@@ -197,7 +197,7 @@ const GetAllAccidentReports = ({
 
               {/* Branch — hidden for Staff, whose results the API pins to their
                   own branch regardless of what this would send. */}
-              {!isStaff && (
+              {!isSales && (
                 <select
                   value={filters.branchId ?? "all"}
                   onChange={(e) =>

@@ -1,35 +1,31 @@
 import {
   Cog,
-  Settings2,
   TrendingUp,
-  Package,
   Regex,
   Bot,
   IndianRupee,
+  ClipboardList,
 } from "lucide-react";
 
 import { StatCard, type StatCardProps } from "../../Admin/AdminDash/StatCard";
 
 import {
-  useGetAllPartAdminsQuery,
   useGetAllServiceAdminsQuery,
-  useGetAllStaffQuery,
 } from "../../../redux-store/services/adminApi";
+import { useGetSaleFormsQuery } from "@/redux-store/services/saleFormApi";
 import { useGetAllVASQuery } from "@/redux-store/services/BikeSystemApi2/VASApi";
 import { useGetMyLeavesQuery } from "@/redux-store/services/NewFeatures/leaveApi";
 import { useGetBikePricesQuery } from "@/redux-store/services/BikeSystemApi/bikePriceApi";
 
 const OperationOpz = () => {
-  const { data: staffData, isLoading: staffLoading } =
-    useGetAllStaffQuery(undefined);
+  const { data: saleFormData, isLoading: saleFormLoading } =
+    useGetSaleFormsQuery({ deleteRequest: "REQUESTED", limit: 1 });
 
   const { data: vasData, isLoading: vasLoading } = useGetAllVASQuery({
     page: 1,
     limit: 1,
   });
 
-  const { data: partsAdminData, isLoading: partsAdminLoading } =
-    useGetAllPartAdminsQuery();
   const { data: serviceAdminsData, isLoading: serviceAdminsLoading } =
     useGetAllServiceAdminsQuery();
   const { data: myLeaveData, isLoading: myLeaveLoading } = useGetMyLeavesQuery(
@@ -50,34 +46,24 @@ const OperationOpz = () => {
     },
 
     {
-      title: "Add Service Admins",
+      title: "Add Admin Roles",
       value: serviceAdminsData?.count ?? 0,
       icon: Cog,
       loading: serviceAdminsLoading,
-      description: "Create & manage Service Admins for your branch",
+      description: "Create & manage Admins for your branch",
       action: {
-        label: "Manage Service Admins",
-        href: "/manager/service-admins",
+        label: "Assign Roles",
+        href: "/manager/assign-role",
       },
     },
     {
-      title: "Add Part Admins",
-      value: partsAdminData?.count ?? 0,
-      icon: Package,
-      loading: partsAdminLoading,
-      description: "Create & manage Part Admins for your branch",
-      action: { label: "Manage Part Admins", href: "/manager/part-admins" },
-    },
-    {
-      title: "Add Staff Memebers",
-      value: staffData?.count ?? 0,
-      icon: Settings2,
-      loading: staffLoading,
-      description: "Active other staff",
-      action: {
-        label: "Add Other Staff",
-        href: "/manager/staff",
-      },
+      title: "Sale Forms",
+      value: saleFormData?.pagination.total ?? 0,
+      icon: ClipboardList,
+      loading: saleFormLoading,
+      description: "Delete requests awaiting your approval",
+      action: { label: "Open Sale Forms", href: "/manager/sale-forms" },
+      highlight: (saleFormData?.pagination.total ?? 0) > 0,
     },
     {
       title: "Apply Leave",

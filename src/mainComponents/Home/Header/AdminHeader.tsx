@@ -23,7 +23,7 @@ const routeConfig: Record<
   "/admin/dashboard": { title: "Admin Dashboard", subtitle: "" },
   // Without an entry here the page falls through to the generic "Admin Panel"
   // default, which renders no back button — matches the /manager/profile and
-  // /staff/profile entries in the other role headers.
+  // /sales/profile entries in the other role headers.
   "/admin/profile": {
     title: "Profile",
     subtitle: "",
@@ -68,7 +68,7 @@ const routeConfig: Record<
     ],
   },
   "/admin/viewStaff": {
-    title: "View Staff",
+    title: "View Team",
     subtitle: "",
     showBack: true,
     backTo: "/admin/dashboard",
@@ -148,6 +148,12 @@ const routeConfig: Record<
   },
   "/admin/viewVehicles": {
     title: "Homepage Vehicles",
+    subtitle: "",
+    showBack: true,
+    backTo: "/admin/dashboard",
+  },
+  "/admin/assign-role": {
+    title: "Assign Role",
     subtitle: "",
     showBack: true,
     backTo: "/admin/dashboard",

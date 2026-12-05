@@ -23,7 +23,6 @@ const assamese: Record<string, string> = {
   "Quick Actions": "দ্ৰুত কাৰ্যসমূহ",
   Logout: "লগ আউট",
   "Logging out...": "লগ আউট কৰা হৈছে...",
-  "Honda Dealership Management": "হোণ্ডা ডীলাৰশ্বিপ ব্যৱস্থাপনা",
   "Service Management": "সেৱা ব্যৱস্থাপনা",
   "Parts Inventory Management": "যন্ত্ৰাংশ ভঁৰাল ব্যৱস্থাপনা",
   "Service Bookings": "সেৱা বুকিংসমূহ",

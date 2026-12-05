@@ -109,7 +109,7 @@ const monthlyActivityConfig: ChartConfig = {
  * carry (--chart-1) sits at dE 0.5 deutan from the Part-Admin yellow — the two
  * would be indistinguishable to a red-green colourblind reader.
  *
- * Staff shares Branch-Admin's vehicle hue rather than taking a fourth one, and
+ * Sales shares Branch-Admin's vehicle hue rather than taking a fourth one, and
  * that repeat is the point: the colour encodes the revenue family, not the
  * role, and both of them feed vehicle sales. A fourth hue would also have to be
  * re-validated for CVD against the other three — the note above records that
@@ -171,7 +171,7 @@ export const UPLOAD_OWNERSHIP: {
     owns: ["Parts Stock Upload", "Part Delivery (CPTOS)"],
   },
   {
-    role: "Staff",
+    role: "Sales",
     color: REVENUE_FAMILIES.vehicle.color,
     owns: ["Create Quotation"],
     // Branch-scoped reads, all of them someone else's artifact: Counter Sale is

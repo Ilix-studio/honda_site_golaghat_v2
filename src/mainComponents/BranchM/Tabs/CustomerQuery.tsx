@@ -21,7 +21,7 @@ import {
  * are registered under each role's own prefix and branch-scoped server-side —
  * so the role only decides the URLs, never what the endpoints return.
  */
-type ReportRole = "Branch-Admin" | "Staff";
+type ReportRole = "Branch-Admin" | "Sales";
 
 type ReportPaths = {
   financeEnquiry: string;
@@ -44,11 +44,11 @@ const ROLE_REPORT_PATHS: Record<ReportRole, ReportPaths> = {
     accidentReports: "/accident-reports",
     counterSale: "/manager/counter-sale",
   },
-  Staff: {
-    financeEnquiry: "/staff/finanace-query",
-    messages: "/staff/any-messages",
-    accidentReports: "/staff/accident-reports",
-    counterSale: "/staff/counter-sale",
+  Sales: {
+    financeEnquiry: "/sales/finanace-query",
+    messages: "/sales/any-messages",
+    accidentReports: "/sales/accident-reports",
+    counterSale: "/sales/counter-sale",
   },
 };
 

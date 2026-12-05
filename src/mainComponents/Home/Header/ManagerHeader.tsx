@@ -42,9 +42,9 @@ const routeConfig: Record<
       { label: "Accident Reports", href: "/manager/accident-reports" },
     ],
   },
-  "/manager/staff": {
-    title: " Create Staff",
-    subtitle: "",
+  "/manager/sale-forms": {
+    title: "Sale Forms",
+    subtitle: "sales Query",
     showBack: true,
     backTo: "/manager/dashboard",
   },
@@ -194,18 +194,6 @@ const routeConfig: Record<
     backTo: "/manager/dashboard",
     menuItems: [{ label: "Add New Bike", href: "/bikes/add" }],
   },
-  "/manager/service-admins": {
-    title: "Service Admins",
-    subtitle: "Manage service administrators",
-    showBack: true,
-    backTo: "/manager/dashboard",
-  },
-  "/manager/part-admins": {
-    title: "Part Admins",
-    subtitle: "Manage part administrators",
-    showBack: true,
-    backTo: "/manager/dashboard",
-  },
   "/manager/quotations": {
     title: "Create Quotations",
     subtitle: "",
@@ -220,13 +208,24 @@ const routeConfig: Record<
   },
   "/manager/b2b-sales": {
     title: "B2B Sales",
-    subtitle: "Manage business-to-business sales and challans",
+    subtitle: "Manage  challans",
     showBack: true,
     backTo: "/manager/dashboard",
   },
   "/manager/sales-report": {
     title: "Sales Report",
     subtitle: "View sales reports and analytics",
+    showBack: true,
+    backTo: "/manager/dashboard",
+  },
+  "/manager/view-staff": {
+    title: "View Team",
+    subtitle: "",
+    showBack: true,
+    backTo: "/manager/assign-role",
+  },
+  "/manager/assign-role": {
+    title: "Assign Admin Roles",
     showBack: true,
     backTo: "/manager/dashboard",
   },
@@ -243,8 +242,9 @@ const ManagerHeader = () => {
     useLogoutUserMutation();
 
   const currentRoute = routeConfig[location.pathname] || {
+    // Sale-form sub-pages (/new, /:id, /:id/edit) have dynamic paths.
+    showBack: location.pathname.startsWith("/manager/sale-forms/"),
     title: "Branch Admin",
-    subtitle: "Honda Dealership Management",
   };
 
   useEffect(() => {
