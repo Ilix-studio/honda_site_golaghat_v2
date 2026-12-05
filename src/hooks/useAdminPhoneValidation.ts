@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { debounce } from "lodash";
 import { useCheckOtpPhoneMutation } from "@/redux-store/services/adminApi";
 
@@ -6,6 +6,11 @@ interface PhoneValidationState {
   isValid: boolean;
   isChecking: boolean;
   exists: boolean;
+  /**
+   * The lookup was rate-limited, so we couldn't tell. Sending is still
+   * allowed — /otp-login rejects unregistered numbers server-side.
+   */
+  unchecked: boolean;
   error: string | null;
   message: string | null;
 }
@@ -17,6 +22,15 @@ interface UseAdminPhoneValidationReturn {
   isOtpButtonDisabled: boolean;
 }
 
+const EMPTY_STATE: PhoneValidationState = {
+  isValid: false,
+  isChecking: false,
+  exists: false,
+  unchecked: false,
+  error: null,
+  message: null,
+};
+
 /**
  * Same phone-existence-check UX as the customer OTP flow's usePhoneValidation,
  * but checks across the 5 admin/staff role models (via /api/auth/check-phone)
@@ -25,13 +39,12 @@ interface UseAdminPhoneValidationReturn {
  */
 export const useAdminPhoneValidation = (): UseAdminPhoneValidationReturn => {
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [validationState, setValidationState] = useState<PhoneValidationState>({
-    isValid: false,
-    isChecking: false,
-    exists: false,
-    error: null,
-    message: null,
-  });
+  const [validationState, setValidationState] =
+    useState<PhoneValidationState>(EMPTY_STATE);
+  // The number the user currently has typed. A lookup for an older number can
+  // resolve last on a slow connection; without this it would overwrite the
+  // state and show "Phone number found" for a number that was never checked.
+  const latestPhoneRef = useRef("");
 
   const [checkOtpPhone] = useCheckOtpPhoneMutation();
 
@@ -43,11 +56,8 @@ export const useAdminPhoneValidation = (): UseAdminPhoneValidationReturn => {
     async (phone: string): Promise<void> => {
       if (!isValidPhoneFormat(phone)) {
         setValidationState({
-          isValid: false,
-          isChecking: false,
-          exists: false,
+          ...EMPTY_STATE,
           error: "Please enter a valid 10-digit phone number starting with 6-9",
-          message: null,
         });
         return;
       }
@@ -55,30 +65,45 @@ export const useAdminPhoneValidation = (): UseAdminPhoneValidationReturn => {
       setValidationState((prev) => ({
         ...prev,
         isChecking: true,
+        unchecked: false,
         error: null,
         message: null,
       }));
 
       try {
         const result = await checkOtpPhone({ phoneNumber: phone }).unwrap();
+        if (latestPhoneRef.current !== phone) return;
+
+        const deactivated = result.exists && result.active === false;
         setValidationState({
+          ...EMPTY_STATE,
           isValid: true,
-          isChecking: false,
-          exists: result.exists,
-          error: null,
-          message: result.exists
-            ? "Phone number found"
-            : "This phone number is not registered to any account.",
+          exists: result.exists && !deactivated,
+          message: deactivated
+            ? "This account is deactivated. Contact your administrator."
+            : result.exists
+              ? "Phone number found"
+              : "This phone number is not registered to any account.",
         });
       } catch (error: any) {
+        if (latestPhoneRef.current !== phone) return;
+
+        if (error?.status === 429) {
+          setValidationState({
+            ...EMPTY_STATE,
+            isValid: true,
+            unchecked: true,
+            message:
+              "Couldn't check this number right now — you can still request an OTP.",
+          });
+          return;
+        }
+
         setValidationState({
-          isValid: false,
-          isChecking: false,
-          exists: false,
+          ...EMPTY_STATE,
           error:
             error?.data?.message ||
             "Unable to verify phone number. Please check your connection.",
-          message: null,
         });
       }
     },
@@ -96,29 +121,12 @@ export const useAdminPhoneValidation = (): UseAdminPhoneValidationReturn => {
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const formatted = e.target.value.replace(/\D/g, "").slice(0, 10);
       setPhoneNumber(formatted);
-
-      if (formatted.length === 0) {
-        setValidationState({
-          isValid: false,
-          isChecking: false,
-          exists: false,
-          error: null,
-          message: null,
-        });
-        debouncedValidate.cancel();
-        return;
-      }
+      latestPhoneRef.current = formatted;
 
       if (formatted.length === 10) {
         debouncedValidate(formatted);
       } else {
-        setValidationState({
-          isValid: false,
-          isChecking: false,
-          exists: false,
-          error: null,
-          message: null,
-        });
+        setValidationState(EMPTY_STATE);
         debouncedValidate.cancel();
       }
     },
@@ -132,7 +140,9 @@ export const useAdminPhoneValidation = (): UseAdminPhoneValidationReturn => {
   }, [debouncedValidate]);
 
   const isOtpButtonDisabled =
-    phoneNumber.length !== 10 || validationState.isChecking || !validationState.exists;
+    phoneNumber.length !== 10 ||
+    validationState.isChecking ||
+    !(validationState.exists || validationState.unchecked);
 
   return {
     phoneNumber,

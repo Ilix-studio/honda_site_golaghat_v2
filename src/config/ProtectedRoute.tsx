@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../redux-store/store";
+import { getPostLogoutPath } from "../redux-store/authHelpers";
+import RoleMismatchPrompt from "./RoleMismatchPrompt";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -14,7 +16,8 @@ type RequiredRole =
   | "service-admin"
   | "part-admin"
   | "developer"
-  | "staff"
+  | "sales"
+  | "finance"
   | "branch-admin-or-super-admin"
   | "service-admin-or-super-admin"
   | "part-admin-or-super-admin";
@@ -25,7 +28,8 @@ type AdminRole =
   | "Service-Admin"
   | "Part-Admin"
   | "Developer"
-  | "Staff"
+  | "Sales"
+  | "Finance"
   | null;
 
 interface ProtectedRouteProps {
@@ -37,7 +41,7 @@ interface ProtectedRouteProps {
 }
 
 // ─── Customer setup paths — ONLY Branch-Admin can access these ───────────────
-// Super-Admin, Service-Admin, Staff, and Customers are all blocked.
+// Super-Admin, Service-Admin, Sales, Finance, and Customers are all blocked.
 
 const BRANCH_ADMIN_ONLY_CUSTOMER_PATHS = [
   "/customer/first-dash",
@@ -50,18 +54,6 @@ const BRANCH_ADMIN_ONLY_CUSTOMER_PATHS = [
   "/customer/attach-stickers",
 ];
 
-// ─── Role → dashboard mapping ────────────────────────────────────────────────
-
-const ROLE_DASHBOARDS: Record<string, string> = {
-  "Super-Admin": "/admin/dashboard",
-  "Branch-Admin": "/manager/dashboard",
-  "Service-Admin": "/service-admin/dashboard",
-  "Part-Admin": "/part-admin/dashboard",
-  Developer: "/developer/dashboard",
-  Staff: "/staff/dashboard",
-  customer: "/customer/dashboard",
-};
-
 // ─── Role → login path mapping ───────────────────────────────────────────────
 
 const ROLE_LOGIN_PATHS: Record<string, string> = {
@@ -72,7 +64,8 @@ const ROLE_LOGIN_PATHS: Record<string, string> = {
   "service-admin": "/service-admin/login",
   "part-admin": "/part-admin/login",
   developer: "/developer/login",
-  staff: "/staff-login",
+  sales: "/sales/login",
+  finance: "/finance-team/login",
   "branch-admin-or-super-admin": "/admin/login",
   "service-admin-or-super-admin": "/admin/login",
   "part-admin-or-super-admin": "/admin/login",
@@ -100,6 +93,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   const user = authState?.user || customerAuthState?.customer || null;
 
+  // Whether the last committed render was signed in — i.e. whether a session
+  // that is gone now ended while this page was open (see getPostLogoutPath).
+  const wasAuthenticatedRef = useRef(isAuthenticated);
+  useEffect(() => {
+    wasAuthenticatedRef.current = isAuthenticated;
+  });
+
   // Admin session ALWAYS takes priority.
   // After CustomerSignUp, both authState.user (Branch-Admin) and
   // customerAuthState.customer exist simultaneously. If we check
@@ -116,12 +116,6 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // ── Helpers ──────────────────────────────────────────────────────────
 
-  const getDashboard = (): string => {
-    if (userType === "customer") return ROLE_DASHBOARDS.customer;
-    if (adminRole) return ROLE_DASHBOARDS[adminRole] || "/";
-    return "/";
-  };
-
   const hasRole = (...roles: string[]): boolean =>
     userType === "admin" && adminRole !== null && roles.includes(adminRole);
 
@@ -132,7 +126,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
       "Service-Admin",
       "Part-Admin",
       "Developer",
-      "Staff",
+      "Sales",
+      "Finance",
     );
 
   const isBranchAdmin = (): boolean => hasRole("Branch-Admin");
@@ -144,7 +139,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (!isAuthenticated || !user) {
     const loginPath =
-      redirectTo || ROLE_LOGIN_PATHS[requiredRole || "admin"] || "/admin/login";
+      (wasAuthenticatedRef.current && getPostLogoutPath()) ||
+      redirectTo ||
+      ROLE_LOGIN_PATHS[requiredRole || "admin"] ||
+      "/admin/login";
 
     return (
       <Navigate to={loginPath} state={{ from: location.pathname }} replace />
@@ -159,74 +157,48 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // ── Role-based access control ────────────────────────────────────────
 
+  const ALLOWED_ADMIN_ROLES: Partial<Record<RequiredRole, string[]>> = {
+    "super-admin-only": ["Super-Admin"],
+    admin: [
+      "Super-Admin",
+      "Branch-Admin",
+      "Service-Admin",
+      "Part-Admin",
+      "Developer",
+      "Sales",
+      "Finance",
+    ],
+    "branch-admin": ["Branch-Admin"],
+    "service-admin": ["Service-Admin"],
+    "part-admin": ["Part-Admin"],
+    "part-admin-or-super-admin": ["Part-Admin", "Super-Admin"],
+    developer: ["Developer"],
+    sales: ["Sales"],
+    finance: ["Finance"],
+    "branch-admin-or-super-admin": ["Branch-Admin", "Super-Admin"],
+    "service-admin-or-super-admin": ["Service-Admin", "Super-Admin"],
+  };
+
+  // Signed in, but not as a role this page allows: ask which role to continue
+  // as instead of silently bouncing to the current role's dashboard.
+  const currentRoleLabel = userType === "customer" ? "Customer" : adminRole || "";
+  const denied = (allowed: string[]) => (
+    <RoleMismatchPrompt currentRole={currentRoleLabel} allowedRoles={allowed} />
+  );
+
+  const allowedAdminRoles = ALLOWED_ADMIN_ROLES[requiredRole];
+  if (allowedAdminRoles) {
+    return hasRole(...allowedAdminRoles) ? <>{children}</> : denied(allowedAdminRoles);
+  }
+
   switch (requiredRole) {
-    case "super-admin-only":
-      if (!hasRole("Super-Admin")) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
-    case "admin":
-      if (!hasAnyAdminRole()) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
-    case "branch-admin":
-      if (!hasRole("Branch-Admin")) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
-    case "service-admin":
-      if (!hasRole("Service-Admin")) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
-    case "part-admin":
-      if (!hasRole("Part-Admin")) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
-    case "part-admin-or-super-admin":
-      if (!hasRole("Part-Admin", "Super-Admin")) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
-    case "developer":
-      if (!hasRole("Developer")) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
-    case "staff":
-      if (!hasRole("Staff")) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
-    case "branch-admin-or-super-admin":
-      if (!hasRole("Branch-Admin", "Super-Admin")) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
-    case "service-admin-or-super-admin":
-      if (!hasRole("Service-Admin", "Super-Admin")) {
-        return <Navigate to={getDashboard()} replace />;
-      }
-      break;
-
     case "customer": {
       const currentPath = location.pathname;
 
       if (userType === "customer") {
         // Customers cannot access branch-admin-only setup paths
         if (isBranchAdminRestrictedPath(currentPath)) {
-          return <Navigate to='/customer/dashboard' replace />;
+          return denied(["Branch-Admin"]);
         }
         return <>{children}</>;
       }
@@ -237,8 +209,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           if (isBranchAdmin()) {
             return <>{children}</>;
           }
-          // Super-Admin, Service-Admin, Staff → redirected to their dashboard
-          return <Navigate to={getDashboard()} replace />;
+          // Super-Admin, Service-Admin, Sales, Finance → ask which role to use
+          return denied(["Branch-Admin"]);
         }
 
         // Non-restricted customer paths (e.g. /customer/dashboard)
@@ -248,7 +220,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
         }
 
         // All other admin roles → blocked from customer routes entirely
-        return <Navigate to={getDashboard()} replace />;
+        return denied(["Customer"]);
       }
 
       return <Navigate to='/' replace />;

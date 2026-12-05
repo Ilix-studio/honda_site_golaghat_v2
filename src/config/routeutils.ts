@@ -80,9 +80,16 @@ export const ROUTES = {
     DASHBOARD: "/developer/dashboard",
   },
 
-  STAFF: {
-    LOGIN: "/staff-login",
-    DASHBOARD: "/staff/dashboard",
+  SALES: {
+    LOGIN: "/sales/login",
+    DASHBOARD: "/sales/dashboard",
+  },
+
+  // "/finance-team", not "/finance": "/finance" (and everything under it) is
+  // the public finance-enquiry page and isPublicRoute would let it through.
+  FINANCE_TEAM: {
+    LOGIN: "/finance-team/login",
+    DASHBOARD: "/finance-team/dashboard",
   },
 
   CUSTOMER: {
@@ -110,7 +117,8 @@ export type UserRole =
   | "Service-Admin"
   | "Part-Admin"
   | "Developer"
-  | "Staff"
+  | "Sales"
+  | "Finance"
   | "Customer";
 
 export interface NavigationUser {
@@ -154,8 +162,11 @@ export const isPartAdminRoute = (path: string): boolean =>
 export const isDeveloperRoute = (path: string): boolean =>
   path.startsWith("/developer");
 
-export const isStaffRoute = (path: string): boolean =>
-  path.startsWith("/staff");
+export const isSalesRoute = (path: string): boolean =>
+  path.startsWith("/sales");
+
+export const isFinanceTeamRoute = (path: string): boolean =>
+  path.startsWith("/finance-team");
 
 export const isCustomerRoute = (path: string): boolean =>
   path.startsWith("/customer");
@@ -187,7 +198,8 @@ const ROLE_DASHBOARDS: Record<UserRole, string> = {
   "Service-Admin": ROUTES.SERVICE_ADMIN.DASHBOARD,
   "Part-Admin": ROUTES.PART_ADMIN.DASHBOARD,
   Developer: ROUTES.DEVELOPER.DASHBOARD,
-  Staff: ROUTES.STAFF.DASHBOARD,
+  Sales: ROUTES.SALES.DASHBOARD,
+  Finance: ROUTES.FINANCE_TEAM.DASHBOARD,
   Customer: ROUTES.CUSTOMER.DASHBOARD,
 };
 
@@ -207,7 +219,8 @@ export const canAccessRoute = (
     else if (isBranchManagerRoute(path))
       redirectTo = ROUTES.BRANCH_MANAGER.LOGIN;
     else if (isServiceAdminRoute(path)) redirectTo = ROUTES.SERVICE_ADMIN.LOGIN;
-    else if (isStaffRoute(path)) redirectTo = ROUTES.STAFF.LOGIN;
+    else if (isSalesRoute(path)) redirectTo = ROUTES.SALES.LOGIN;
+    else if (isFinanceTeamRoute(path)) redirectTo = ROUTES.FINANCE_TEAM.LOGIN;
 
     return { canAccess: false, redirectTo, reason: "Authentication required" };
   }
@@ -289,15 +302,27 @@ export const canAccessRoute = (
     };
   }
 
-  // ── Staff routes (/staff/*) ────────────────────────────────────────
-  if (isStaffRoute(path)) {
-    if (user.role === "Staff" || user.role === "Super-Admin") {
+  // ── Sales routes (/sales/*) ────────────────────────────────────────
+  if (isSalesRoute(path)) {
+    if (user.role === "Sales" || user.role === "Super-Admin") {
       return { canAccess: true };
     }
     return {
       canAccess: false,
       redirectTo: dashboard,
-      reason: "Staff access required",
+      reason: "Sales access required",
+    };
+  }
+
+  // ── Finance routes (/finance-team/*) ───────────────────────────────
+  if (isFinanceTeamRoute(path)) {
+    if (user.role === "Finance" || user.role === "Super-Admin") {
+      return { canAccess: true };
+    }
+    return {
+      canAccess: false,
+      redirectTo: dashboard,
+      reason: "Finance access required",
     };
   }
 

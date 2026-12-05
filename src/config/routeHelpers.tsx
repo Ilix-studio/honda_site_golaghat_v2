@@ -11,7 +11,8 @@ import ProtectedRoute from "./ProtectedRoute";
 import ServiceAdminsHeader from "@/mainComponents/Home/Header/ServiceAdminsHeader";
 import PartAdminHeader from "@/mainComponents/Home/Header/PartAdminHeader";
 import DeveloperHeader from "@/mainComponents/Home/Header/DeveloperHeader";
-import StaffHeader from "@/mainComponents/Home/Header/StaffHeader";
+import SalesHeader from "@/mainComponents/Home/Header/SalesHeader";
+import FinanceHeader from "@/mainComponents/Home/Header/FinanceHeader";
 
 // ─── Loading Fallback ────────────────────────────────────────────────────────
 
@@ -87,15 +88,16 @@ const SharedBikeRouteWrapper: React.FC<{ children: React.ReactNode }> = ({
 };
 
 // Accessible by every admin/staff role (Super-Admin, Branch-Admin,
-// Service-Admin, Part-Admin, Staff) — header is role-aware. requiredRole
-// 'admin' already covers exactly these 5 roles (see ProtectedRoute's
+// Service-Admin, Part-Admin, Sales, Finance) — header is role-aware. requiredRole
+// 'admin' already covers exactly these roles (see ProtectedRoute's
 // hasAnyAdminRole()).
 const ROLE_HEADER: Record<string, React.ComponentType> = {
   "Branch-Admin": ManagerChrome,
   "Service-Admin": ServiceAdminsHeader,
   "Part-Admin": PartAdminHeader,
   Developer: DeveloperHeader,
-  Staff: StaffHeader,
+  Sales: SalesHeader,
+  Finance: FinanceHeader,
 };
 
 const SharedAllRolesRouteWrapper: React.FC<{ children: React.ReactNode }> = ({
@@ -139,11 +141,20 @@ const DeveloperRouteWrapper: React.FC<{ children: React.ReactNode }> = ({
   </ProtectedRoute>
 );
 
-const StaffRouteWrapper: React.FC<{ children: React.ReactNode }> = ({
+const SalesRouteWrapper: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
-  <ProtectedRoute requiredRole='staff'>
-    <StaffHeader />
+  <ProtectedRoute requiredRole='sales'>
+    <SalesHeader />
+    {children}
+  </ProtectedRoute>
+);
+
+const FinanceRouteWrapper: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => (
+  <ProtectedRoute requiredRole='finance'>
+    <FinanceHeader />
     {children}
   </ProtectedRoute>
 );
@@ -277,7 +288,7 @@ export const createServiceAdminRoute = (
   />
 );
 
-export const createStaffRoute = (
+export const createSalesRoute = (
   path: string,
   Component: React.ComponentType,
 ) => (
@@ -286,9 +297,26 @@ export const createStaffRoute = (
     path={path}
     element={
       <Suspense fallback={<RouteLoadingFallback />}>
-        <StaffRouteWrapper>
+        <SalesRouteWrapper>
           <Component />
-        </StaffRouteWrapper>
+        </SalesRouteWrapper>
+      </Suspense>
+    }
+  />
+);
+
+export const createFinanceRoute = (
+  path: string,
+  Component: React.ComponentType,
+) => (
+  <Route
+    key={path}
+    path={path}
+    element={
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <FinanceRouteWrapper>
+          <Component />
+        </FinanceRouteWrapper>
       </Suspense>
     }
   />
@@ -436,13 +464,15 @@ type RouteType =
   | "service-admin"
   | "part-admin"
   | "developer"
-  | "staff";
+  | "sales"
+  | "finance";
 
 export const getRouteType = (path: string): RouteType => {
   if (path.includes("/login") || path.includes("/signup")) return "auth";
   if (path.startsWith("/part-admin/")) return "part-admin";
   if (path.startsWith("/developer/")) return "developer";
-  if (path.startsWith("/staff/")) return "staff";
+  if (path.startsWith("/sales/")) return "sales";
+  if (path.startsWith("/finance-team/")) return "finance";
   if (path.startsWith("/service/")) return "service-admin";
   if (path.startsWith("/manager/") || path === "/manager-login")
     return "branch-admin";
@@ -480,7 +510,8 @@ export const createSmartRoute = (
     "service-admin": () => createServiceAdminRoute(path, Component),
     "part-admin": () => createPartAdminRoute(path, Component),
     developer: () => createDeveloperRoute(path, Component),
-    staff: () => createStaffRoute(path, Component),
+    sales: () => createSalesRoute(path, Component),
+    finance: () => createFinanceRoute(path, Component),
     customer: () => createCustomerRoute(path, Component, options),
     auth: () => createAuthRoute(path, Component),
   };
@@ -509,7 +540,8 @@ const ROUTE_CREATOR_MAP: Record<
   "service-admin": (p, c) => createServiceAdminRoute(p, c),
   "part-admin": (p, c) => createPartAdminRoute(p, c),
   developer: (p, c) => createDeveloperRoute(p, c),
-  staff: (p, c) => createStaffRoute(p, c),
+  sales: (p, c) => createSalesRoute(p, c),
+  finance: (p, c) => createFinanceRoute(p, c),
   customer: (p, c, o) => createCustomerRoute(p, c, o),
   auth: (p, c) => createAuthRoute(p, c),
 };

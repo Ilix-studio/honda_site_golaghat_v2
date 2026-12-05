@@ -54,7 +54,20 @@ import {
 const formatDate = (value: string) =>
   new Date(value).toLocaleDateString("en-IN");
 
-const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTHS = [
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC",
+];
 
 /**
  * Sale months as "JAN", "JAN|FEB", "JAN|FEB|+1" — two shown, the rest counted.
@@ -107,7 +120,13 @@ const BackButton = ({ onClick }: { onClick: () => void }) => (
  * One batch: its imported records, plus (Branch-Admin) an Edit tab holding the
  * rows of that batch still waiting on EX SHOWROOM / INSURANCE / REGISTRATION.
  */
-function BatchDetail({ batchId, canEdit }: { batchId: string; canEdit: boolean }) {
+function BatchDetail({
+  batchId,
+  canEdit,
+}: {
+  batchId: string;
+  canEdit: boolean;
+}) {
   const { isAuthenticated } = useAppSelector(selectAuth);
   const { data } = useGetPendingSalesReportsQuery(
     { batchId },
@@ -250,7 +269,7 @@ export default function SalesReportAdminDashboard() {
 
   return (
     <div className='min-h-screen bg-gray-50'>
-      <div className='max-w-6xl mx-auto px-4 sm:px-6 py-8'>
+      <div className='container py-6 space-y-6'>
         <div className='flex items-center justify-between flex-wrap gap-3 mb-6'>
           <div className='flex items-center gap-3'>
             <div className='flex items-center justify-center h-10 w-10 rounded-xl bg-gray-900 text-white'>

@@ -49,6 +49,7 @@ const ServiceAdmins = lazy(
   () => import("@/mainComponents/ServiceM/ServiceAdmins"),
 );
 
+const AssignRole = lazy(() => import("@/mainComponents/shared/AssignRole"));
 const PartAdmins = lazy(() => import("@/mainComponents/PartsM/PartAdmins"));
 const Developers = lazy(() => import("@/mainComponents/DeveloperM/Developers"));
 const RaiseMaintenanceRequest = lazy(
@@ -117,6 +118,7 @@ export const adminRoutes = [
   // Developer accounts are project-wide, so they sit under /admin/developers
   // rather than under /admin/branches/*.
   { path: "/admin/developers", component: Developers },
+  { path: "/admin/assign-role", component: AssignRole },
   // Same shared form the branch roles use — Super-Admin raises work for a
   // Developer here, and reads the resulting queue on the same page.
   {
@@ -124,6 +126,8 @@ export const adminRoutes = [
     component: RaiseMaintenanceRequest,
   },
   { path: "/admin/profile", component: ProfileView },
+  { path: "/admin/sale-forms", component: lazy(() => import("@/mainComponents/SaleForm/SaleFormList")) },
+  { path: "/admin/sale-forms/:id", component: lazy(() => import("@/mainComponents/SaleForm/SaleFormDetail")) },
   { path: "/admin/notifications", component: ViewAllNotification },
   //
   { path: "/admin/branches", component: BranchManagement },

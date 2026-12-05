@@ -1,3 +1,7 @@
+import { Navigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import type { RootState } from "./redux-store/store";
+import { ROLE_DASHBOARDS } from "./config/RoleMismatchPrompt";
 import { ContactSection } from "./mainComponents/Home/ContactSection";
 import { EmiCalculator } from "./mainComponents/Home/EmiCalculator";
 import { FeaturesSection } from "./mainComponents/Home/FeatureSection";
@@ -14,6 +18,16 @@ import GoogleReviews from "./mainComponents/Reviews/GoogleReviews";
 // import UnderDevelopment from "./mainComponents/UnderDevelopment";
 
 function Home() {
+  // A signed-in staff session never sees the marketing page — straight to the
+  // role's own dashboard. Customers stay: the public site is theirs to browse.
+  const { token, isAuthenticated, user } = useSelector(
+    (state: RootState) => state.auth,
+  );
+  const dashboard = user?.role ? ROLE_DASHBOARDS[user.role] : undefined;
+  if (token && isAuthenticated && dashboard) {
+    return <Navigate to={dashboard} replace />;
+  }
+
   return (
     <div className='min-h-screen flex flex-col'>
       <NewUI />

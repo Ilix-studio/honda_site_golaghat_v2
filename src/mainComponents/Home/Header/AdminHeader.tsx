@@ -3,7 +3,7 @@ import { LogOut, ArrowLeft, Menu } from "lucide-react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { selectAuth } from "@/redux-store/slices/authSlice";
-import { clearAuthState } from "@/redux-store/authHelpers";
+import { clearAuthState, setPostLogoutPath } from "@/redux-store/authHelpers";
 import { addNotification } from "@/redux-store/slices/uiSlice";
 import { useLogoutSuperAdminMutation } from "@/redux-store/services/adminApi";
 import NotificationBell from "@/mainComponents/shared/NotificationBell";
@@ -23,7 +23,7 @@ const routeConfig: Record<
   "/admin/dashboard": { title: "Admin Dashboard", subtitle: "" },
   // Without an entry here the page falls through to the generic "Admin Panel"
   // default, which renders no back button — matches the /manager/profile and
-  // /staff/profile entries in the other role headers.
+  // /sales/profile entries in the other role headers.
   "/admin/profile": {
     title: "Profile",
     subtitle: "",
@@ -68,7 +68,7 @@ const routeConfig: Record<
     ],
   },
   "/admin/viewStaff": {
-    title: "View Staff",
+    title: "View Team",
     subtitle: "",
     showBack: true,
     backTo: "/admin/dashboard",
@@ -152,6 +152,12 @@ const routeConfig: Record<
     showBack: true,
     backTo: "/admin/dashboard",
   },
+  "/admin/assign-role": {
+    title: "Assign Role",
+    subtitle: "",
+    showBack: true,
+    backTo: "/admin/dashboard",
+  },
   "/admin/developers": {
     title: "Create Developer Accounts",
     subtitle: "",
@@ -204,6 +210,7 @@ const AdminHeader = () => {
   };
 
   const handleLogout = async () => {
+    setPostLogoutPath("/");
     closeMenu();
     try {
       const result = await logoutAdmin().unwrap();

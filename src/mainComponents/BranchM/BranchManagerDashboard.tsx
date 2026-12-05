@@ -273,9 +273,6 @@ const BranchManagerDashboard = () => {
                   <Cog className='h-4 w-4 shrink-0' />
                   <span>Operations Type 2</span>
                 </TabsTrigger>
-                {/* "Add Vehicles & Reports" trigger removed for now. The
-                    TabsContent for 'customer-reports' below is left intact, so
-                    restoring it is just a matter of putting this trigger back. */}
 
                 <TabsTrigger
                   value='analytics'

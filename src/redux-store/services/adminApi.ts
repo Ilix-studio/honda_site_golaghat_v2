@@ -1,6 +1,25 @@
 import { apiSlice } from "./apiSlice";
 import { User, UserBranch, loginSuccess } from "../slices/authSlice";
-import { clearAuthState } from "../authHelpers";
+import { announceNewSession, clearAuthState } from "../authHelpers";
+import type { AppDispatch } from "../store";
+
+/**
+ * Every admin/staff login goes through here. Logging in over an existing
+ * session (switching roles in one browser profile without logging out) kept
+ * the previous role's cached responses, so the new dashboard rendered the old
+ * role's data until each query refetched. Must stay synchronous up to
+ * loginSuccess: the login form navigates as soon as the mutation resolves,
+ * and an await here would let that land while still logged out.
+ */
+const startAdminSession = (
+  dispatch: AppDispatch,
+  user: User,
+  token: string,
+) => {
+  dispatch(apiSlice.util.resetApiState());
+  dispatch(loginSuccess({ user, token }));
+  void announceNewSession().catch(() => undefined);
+};
 
 // ─── Request Types ───────────────────────────────────────────────────────────
 
@@ -138,6 +157,8 @@ export interface StaffLoginResponse extends BaseResponse {
 
 export interface OtpPhoneCheckResponse extends BaseResponse {
   exists: boolean;
+  /** Absent from backends deployed before it was added — treat as active. */
+  active?: boolean;
 }
 
 export interface OtpLoginResponse extends BaseResponse {
@@ -278,7 +299,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               email: data.data.email,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Super-Admin login failed:", error);
@@ -306,7 +327,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               branch: data.data.branch,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Branch-Admin login failed:", error);
@@ -334,7 +355,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               branch: data.data.branch,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Service-Admin login failed:", error);
@@ -362,7 +383,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               branch: data.data.branch,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Part-Admin login failed:", error);
@@ -390,7 +411,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               phoneNumber: data.data.phoneNumber,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("Developer login failed:", error);
@@ -398,9 +419,9 @@ export const adminAuthApi = apiSlice.injectEndpoints({
       },
     }),
 
-    loginStaff: builder.mutation<StaffLoginResponse, ApplicationLoginRequest>({
+    loginSales: builder.mutation<StaffLoginResponse, ApplicationLoginRequest>({
       query: (credentials) => ({
-        url: "/auth/staff/login",
+        url: "/auth/sales/login",
         method: "POST",
         body: credentials,
       }),
@@ -416,10 +437,39 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               position: data.data.position,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
-          console.error("Staff login failed:", error);
+          console.error("Sales login failed:", error);
+        }
+      },
+    }),
+
+    loginFinance: builder.mutation<StaffLoginResponse, ApplicationLoginRequest>({
+      query: (credentials) => ({
+        url: "/auth/finance/login",
+        method: "POST",
+        body: credentials,
+      }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data.success) {
+            startAdminSession(
+              dispatch,
+              {
+                id: data.data.id,
+                name: data.data.name,
+                phoneNumber: data.data.phoneNumber,
+                branch: data.data.branch,
+                position: data.data.position,
+                role: data.data.role,
+              },
+              data.data.token,
+            );
+          }
+        } catch (error) {
+          console.error("Finance login failed:", error);
         }
       },
     }),
@@ -451,7 +501,7 @@ export const adminAuthApi = apiSlice.injectEndpoints({
               position: data.data.position,
               role: data.data.role,
             };
-            dispatch(loginSuccess({ user: userData, token: data.data.token }));
+            startAdminSession(dispatch, userData, data.data.token);
           }
         } catch (error) {
           console.error("OTP login failed:", error);
@@ -641,12 +691,12 @@ export const adminAuthApi = apiSlice.injectEndpoints({
     }),
 
     // ═════════════════════════════════════════════════════════════════════
-    // USER MANAGEMENT — STAFF — /api/users/*
+    // USER MANAGEMENT — SALES (+ FINANCE below) — /api/users/*
     // ═════════════════════════════════════════════════════════════════════
 
     createStaff: builder.mutation<CreatedUserResponse, CreateStaffRequest>({
       query: (data) => ({
-        url: "/users/staff",
+        url: "/users/sales",
         method: "POST",
         body: data,
       }),
@@ -660,17 +710,38 @@ export const adminAuthApi = apiSlice.injectEndpoints({
           searchParams.append("branch", params.branch);
         }
         const qs = searchParams.toString();
-        return `/users/staff${qs ? `?${qs}` : ""}`;
+        return `/users/sales${qs ? `?${qs}` : ""}`;
       },
       providesTags: ["Staff"],
     }),
 
     deleteStaff: builder.mutation<BaseResponse, string>({
       query: (id) => ({
-        url: `/users/staff/${id}`,
+        url: `/users/sales/${id}`,
         method: "DELETE",
       }),
       invalidatesTags: ["Staff"],
+    }),
+
+    createFinance: builder.mutation<CreatedUserResponse, CreateStaffRequest>({
+      query: (data) => ({ url: "/users/finance", method: "POST", body: data }),
+      invalidatesTags: ["Finance"],
+    }),
+
+    getAllFinance: builder.query<UserListResponse, { branch?: string } | void>({
+      query: (params) => {
+        const qs = new URLSearchParams();
+        if (params && "branch" in params && params.branch)
+          qs.append("branch", params.branch);
+        const s = qs.toString();
+        return `/users/finance${s ? `?${s}` : ""}`;
+      },
+      providesTags: ["Finance"],
+    }),
+
+    deleteFinance: builder.mutation<BaseResponse, string>({
+      query: (id) => ({ url: `/users/finance/${id}`, method: "DELETE" }),
+      invalidatesTags: ["Finance"],
     }),
   }),
 });
@@ -682,7 +753,8 @@ export const {
   useLoginServiceAdminMutation,
   useLoginPartAdminMutation,
   useLoginDeveloperMutation,
-  useLoginStaffMutation,
+  useLoginSalesMutation,
+  useLoginFinanceMutation,
   useCheckOtpPhoneMutation,
   useOtpLoginMutation,
   // Logout
@@ -711,4 +783,8 @@ export const {
   useCreateStaffMutation,
   useGetAllStaffQuery,
   useDeleteStaffMutation,
+  // Finance management
+  useCreateFinanceMutation,
+  useGetAllFinanceQuery,
+  useDeleteFinanceMutation,
 } = adminAuthApi;

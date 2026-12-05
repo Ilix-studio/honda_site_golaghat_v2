@@ -13,6 +13,7 @@ export const NOTIFICATION_TYPES = {
   COUNTER_SALE_UPLOAD: "counter-sale-upload",
   SERVICE_JOBCARD_UPLOAD: "service-jobcard-upload",
   JOB_CARD_INVOICE: "job-card-invoice",
+  SALE_FORM: "sale-form",
 } as const;
 
 export type NotificationType =

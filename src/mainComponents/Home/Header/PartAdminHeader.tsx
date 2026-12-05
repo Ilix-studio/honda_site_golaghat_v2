@@ -4,7 +4,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 
 import { selectAuth } from "@/redux-store/slices/authSlice";
-import { clearAuthState } from "@/redux-store/authHelpers";
+import { clearAuthState, setPostLogoutPath } from "@/redux-store/authHelpers";
 import { addNotification } from "@/redux-store/slices/uiSlice";
 import { useLogoutUserMutation } from "@/redux-store/services/adminApi";
 import NotificationBell from "@/mainComponents/shared/NotificationBell";
@@ -49,7 +49,6 @@ const PartAdminHeader = () => {
 
   const currentRoute = routeConfig[location.pathname] || {
     title: "Parts Admin",
-    subtitle: "Honda Dealership Management",
   };
 
   useEffect(() => {
@@ -57,6 +56,7 @@ const PartAdminHeader = () => {
   }, [isAuthenticated, navigate]);
 
   const handleLogout = async () => {
+    setPostLogoutPath("/part-admin/login");
     try {
       const result = await logoutUser().unwrap();
       dispatch(

@@ -24,11 +24,17 @@ export function usePushRegistration(): void {
   const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated);
   const token = useAppSelector((s) => s.auth.token);
   const [registerDeviceToken] = useRegisterDeviceTokenMutation();
-  const registeredRef = useRef(false);
+  // The session (JWT) this device was registered for. A plain "registered"
+  // flag missed role switches: logging in as someone else without logging out
+  // keeps isAuthenticated true, so the device stayed registered to the
+  // previous user and kept receiving their notifications.
+  const registeredForRef = useRef<string | null>(null);
 
   // Register the device token after login.
   useEffect(() => {
-    if (!isAuthenticated || !token || registeredRef.current) return;
+    if (!isAuthenticated || !token || registeredForRef.current === token) {
+      return;
+    }
 
     let cancelled = false;
     (async () => {
@@ -39,7 +45,7 @@ export function usePushRegistration(): void {
           token: fcmToken,
           platform: "web",
         }).unwrap();
-        registeredRef.current = true;
+        registeredForRef.current = token;
       } catch {
         // Non-fatal — push just won't be delivered to this device.
       }
@@ -52,7 +58,7 @@ export function usePushRegistration(): void {
 
   // Reset the guard on logout so re-login re-registers.
   useEffect(() => {
-    if (!isAuthenticated) registeredRef.current = false;
+    if (!isAuthenticated) registeredForRef.current = null;
   }, [isAuthenticated]);
 
   // Foreground messages: toast + push into the in-app slice + refresh history.

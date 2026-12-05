@@ -1,4 +1,6 @@
-import OtherStaff from "@/mainComponents/StaffM/OtherStaff";
+import SaleFormList from "@/mainComponents/SaleForm/SaleFormList";
+import SaleFormWizard from "@/mainComponents/SaleForm/SaleFormWizard";
+import SaleFormDetail from "@/mainComponents/SaleForm/SaleFormDetail";
 import { lazy } from "react";
 import ApplyLeave from "@/mainComponents/shared/ApplyLeave";
 import QuotationManager from "@/mainComponents/shared/Quotation/QuotationManager";
@@ -80,10 +82,10 @@ const BranchFinanceQueries = lazy(
   () => import("@/mainComponents/BranchM/BranchFinanceQueries"),
 );
 const SeeMessages = lazy(() => import("@/mainComponents/Admin/SeeMessages"));
-const PartAdmins = lazy(() => import("@/mainComponents/PartsM/PartAdmins"));
-const ServiceAdmins = lazy(
-  () => import("@/mainComponents/ServiceM/ServiceAdmins"),
+const ViewStaff = lazy(
+  () => import("@/mainComponents/Admin/NewUpdate/ViewStaff"),
 );
+const AssignRole = lazy(() => import("@/mainComponents/shared/AssignRole"));
 const ProfileView = lazy(() => import("@/mainComponents/shared/ProfileView"));
 const BranchApplyLeave = () => (
   <ApplyLeave dashboardPath='/manager/dashboard' />
@@ -147,9 +149,12 @@ export const branchManagerRoutes = [
   { path: "/manager/customer-vehicles", component: BranchCustomerVehicles },
   { path: "/manager/finance-queries", component: BranchFinanceQueries },
   { path: "/manager/any-messages", component: SeeMessages },
-  { path: "/manager/staff", component: OtherStaff },
-  { path: "/manager/part-admins", component: PartAdmins },
-  { path: "/manager/service-admins", component: ServiceAdmins },
+  { path: "/manager/sale-forms", component: SaleFormList },
+  { path: "/manager/sale-forms/new", component: SaleFormWizard },
+  { path: "/manager/sale-forms/:id/edit", component: SaleFormWizard },
+  { path: "/manager/sale-forms/:id", component: SaleFormDetail },
+  { path: "/manager/assign-role", component: AssignRole },
+  { path: "/manager/view-staff", component: ViewStaff },
   { path: "/manager/profile", component: ProfileView },
   { path: "/manager/notifications", component: ViewAllNotification },
   { path: "/manager/view/stock-concept", component: ViewStockConcept },

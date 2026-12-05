@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { signInWithPhoneNumber } from "firebase/auth";
+import {
+  type ConfirmationResult,
+  signInWithPhoneNumber,
+  signOut,
+} from "firebase/auth";
 import {
   clearRecaptchaVerifier,
   createRecaptchaVerifier,
@@ -51,9 +55,16 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
   > | null>(null);
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [otp, setOtp] = useState("");
-  const [confirmationResult, setConfirmationResult] = useState<any>(null);
+  const [confirmationResult, setConfirmationResult] =
+    useState<ConfirmationResult | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A code can only be confirmed once. Keeping the resulting ID token (valid
+  // ~1h) lets a retry after a failed /otp-login skip confirm(), which would
+  // otherwise reject the correct code as "Invalid OTP" and cost a new SMS.
+  const idTokenRef = useRef<string | null>(null);
+  const isBusy = isConfirming || isVerifying;
   const [otpTimer, setOtpTimer] = useState(0);
 
   const containerId = "admin-otp-recaptcha-container";
@@ -109,6 +120,22 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
         case "auth/quota-exceeded":
           message = "SMS quota exceeded. Try tomorrow";
           break;
+        // What phone auth reports when this site's domain isn't in Firebase
+        // Console → Authentication → Settings → Authorized domains — e.g.
+        // after the frontend moves to a new domain. captcha-check-failed can
+        // also be a one-off expired token, hence the softer wording.
+        case "auth/unauthorized-domain":
+          message = `OTP login isn't enabled for ${window.location.hostname} yet. Ask your administrator to add it to Firebase's authorized domains.`;
+          console.error(
+            `Firebase phone auth rejected ${window.location.hostname} — add it under Firebase Console → Authentication → Settings → Authorized domains.`,
+          );
+          break;
+        case "auth/captcha-check-failed":
+          message = `Security check failed. Please try again — if it keeps failing, ${window.location.hostname} may need adding to Firebase's authorized domains.`;
+          console.error(
+            `Firebase reCAPTCHA check failed on ${window.location.hostname}. If persistent, add it under Firebase Console → Authentication → Settings → Authorized domains.`,
+          );
+          break;
         default:
           message = err.message || message;
       }
@@ -120,12 +147,22 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
   };
 
   const handleVerifyOtp = async () => {
-    if (otp.length !== 6 || !confirmationResult) return;
+    if (otp.length !== 6 || !confirmationResult || isBusy) return;
     setError(null);
+    setIsConfirming(true);
 
     try {
-      const result = await confirmationResult.confirm(otp);
-      const idToken = await result.user.getIdToken();
+      let idToken = idTokenRef.current;
+      if (!idToken) {
+        const result = await confirmationResult.confirm(otp);
+        idToken = await result.user.getIdToken();
+        idTokenRef.current = idToken;
+        // The Firebase session only proves phone ownership — the backend
+        // issues its own JWT. Left signed in, it would sit in the shared
+        // `auth` instance customerBaseQuery reads, so customer-scoped calls
+        // would go out as this staff member's phone. The token stays valid.
+        await signOut(auth).catch(() => undefined);
+      }
       const response = await otpLogin({ idToken }).unwrap();
       if (response.success) {
         navigate(redirectPath, { replace: true });
@@ -138,6 +175,8 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
         message = "OTP has expired. Please request a new one.";
       }
       setError(message);
+    } finally {
+      setIsConfirming(false);
     }
   };
 
@@ -146,6 +185,7 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
     setOtp("");
     setConfirmationResult(null);
     setError(null);
+    idTokenRef.current = null;
     recaptchaRef.current = recreateRecaptchaVerifier(containerId);
   };
 
@@ -200,7 +240,8 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
                 )}
                 {!validationState.isChecking &&
                   phoneNumber.length === 10 &&
-                  !validationState.exists && (
+                  !validationState.exists &&
+                  !validationState.unchecked && (
                     <XCircle className='h-4 w-4 text-red-500' />
                   )}
               </div>
@@ -256,7 +297,7 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
               maxLength={6}
               value={otp}
               onChange={setOtp}
-              disabled={isVerifying}
+              disabled={isBusy}
             >
               <InputOTPGroup>
                 {[0, 1, 2, 3, 4, 5].map((index) => (
@@ -280,10 +321,10 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
           <Button
             type='button'
             onClick={handleVerifyOtp}
-            disabled={otp.length !== 6 || isVerifying}
+            disabled={otp.length !== 6 || isBusy}
             className={buttonClass}
           >
-            {isVerifying ? (
+            {isBusy ? (
               <>
                 <Loader2 className='w-4 h-4 mr-2 animate-spin' />
                 Verifying...
@@ -304,7 +345,7 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
                 type='button'
                 variant='ghost'
                 onClick={handleChangeNumber}
-                disabled={isVerifying}
+                disabled={isBusy}
                 className='text-red-500 hover:text-red-600'
               >
                 Resend OTP
@@ -313,7 +354,7 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
             <button
               type='button'
               onClick={handleChangeNumber}
-              disabled={isVerifying}
+              disabled={isBusy}
               className='underline hover:no-underline'
             >
               Change Number

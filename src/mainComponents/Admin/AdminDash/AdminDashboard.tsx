@@ -13,7 +13,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Building2,
   Clock,
-  Home,
   Package,
   Bot,
   LayoutDashboard,
@@ -147,12 +146,6 @@ const AdminDashboard = () => {
                 onClick={() => navigate("/admin/profile")}
               >
                 <UserCog className='h-3 w-3 text-white' /> See Profile
-              </Button>
-              <Button
-                className='text-gray-400 text-xs gap-1.5 font-medium px-3 py-1.5 rounded-full bg-white/5 border border-white/10'
-                onClick={() => navigate("/")}
-              >
-                <Home className='h-3 w-3 text-gray-400' /> Visit Homepage
               </Button>
             </div>
           </div>

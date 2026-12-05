@@ -120,6 +120,16 @@ const CustomerLogin: React.FC<CustomerLoginProps> = ({ onLoginSuccess }) => {
           case "auth/quota-exceeded":
             errorMessage = "SMS quota exceeded. Try tomorrow";
             break;
+          // Usually this site's domain missing from Firebase Console →
+          // Authentication → Settings → Authorized domains (e.g. after a
+          // domain move) — customers get a plain message, the console the cause.
+          case "auth/unauthorized-domain":
+          case "auth/captcha-check-failed":
+            errorMessage = "Verification failed. Please try again in a moment.";
+            console.error(
+              `Firebase phone auth ${error.code} on ${window.location.hostname} — if persistent, add it under Firebase Console → Authentication → Settings → Authorized domains.`,
+            );
+            break;
           default:
             errorMessage = error.message || errorMessage;
         }
@@ -149,9 +159,6 @@ const CustomerLogin: React.FC<CustomerLoginProps> = ({ onLoginSuccess }) => {
           firebaseUser.phoneNumber?.replace("+91", "") || phoneNumber,
         firebaseUid: firebaseUser.uid,
       }).unwrap();
-
-      // Log the idToken for debugging
-      console.log("Firebase ID Token:", idToken);
 
       // Save to store
       dispatch(

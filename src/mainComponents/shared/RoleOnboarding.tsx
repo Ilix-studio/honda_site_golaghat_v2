@@ -26,10 +26,15 @@ const roleSteps: Record<string, OnboardingStep[]> = {
     { title: "Parts inventory tools", description: "These cards take you to stock uploads, parts records, counter-sale reporting, and customer information.", selector: "[data-onboarding='dashboard-features']" },
     { title: "Your parts profile", description: "Use your profile to confirm the branch and account that your parts access belongs to.", selector: "[data-onboarding='dashboard-profile']" },
   ],
-  Staff: [
-    { title: "Your work dashboard", description: "This is your role-specific home for quotations, leave applications, and Scanfleet sticker sales.", selector: "[data-onboarding='dashboard-navigation']" },
-    { title: "Complete daily tasks", description: "Use these cards to create customer quotations, submit leave, and record sticker sales.", selector: "[data-onboarding='dashboard-features']" },
-    { title: "Your staff profile", description: "Open your profile to review the dealership branch and details linked to your staff account.", selector: "[data-onboarding='dashboard-profile']" },
+  Finance: [
+    { title: "Final check queue", description: "Sale forms submitted by Sales wait here for your final check.", selector: "[data-onboarding='dashboard-navigation']" },
+    { title: "Record the down payment", description: "Open a form, verify it, enter the down payment amount and approve it - or return it to Sales with a note.", selector: "[data-onboarding='dashboard-features']" },
+    { title: "Your profile", description: "Open your profile to review the dealership branch and details linked to your account.", selector: "[data-onboarding='dashboard-profile']" },
+  ],
+  Sales: [
+    { title: "Your work dashboard", description: "This is your role-specific home for sale forms, quotations, leave applications, and Scanfleet sticker sales.", selector: "[data-onboarding='dashboard-navigation']" },
+    { title: "Complete daily tasks", description: "Use these cards to fill sale forms, create customer quotations, submit leave, and record sticker sales.", selector: "[data-onboarding='dashboard-features']" },
+    { title: "Your sales profile", description: "Open your profile to review the dealership branch and details linked to your sales account.", selector: "[data-onboarding='dashboard-profile']" },
   ],
   "Super-Admin": [
     { title: "Platform overview", description: "Use this dashboard to oversee branches, administrators, and dealership-wide activity.", selector: "[data-onboarding='dashboard-navigation']" },

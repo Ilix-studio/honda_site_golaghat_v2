@@ -5,19 +5,18 @@ import {
   Users,
   Eye,
   Clock,
-  Settings,
   PersonStanding,
   Bike,
-  Wrench,
   LifeBuoy,
 } from "lucide-react";
 import { useGetBranchesQuery } from "@/redux-store/services/branchApi";
 import {
   useGetAllBranchAdminsQuery,
+  useGetAllServiceAdminsQuery,
   useGetAllPartAdminsQuery,
   useGetAllDevelopersQuery,
-  useGetAllServiceAdminsQuery,
   useGetAllStaffQuery,
+  useGetAllFinanceQuery,
 } from "@/redux-store/services/adminApi";
 
 import { useGetVisitorStatsQuery } from "@/redux-store/services/visitorApi";
@@ -35,12 +34,16 @@ const BranchQueries = () => {
     useGetBranchesQuery();
   const { data: branchManagersData, isLoading: managersLoading } =
     useGetAllBranchAdminsQuery();
-  const { data: serviceManagersData, isLoading: serviceManagersLoading } =
+
+  const { data: serviceAdminsData, isLoading: serviceAdminsLoading } =
     useGetAllServiceAdminsQuery();
-  const { data: staffData, isLoading: staffLoading } = useGetAllStaffQuery();
-  const { data: visitorStatsData } = useGetVisitorStatsQuery();
-  const { data: partsAdminData, isLoading: partsAdminLoading } =
+  const { data: partAdminsData, isLoading: partAdminsLoading } =
     useGetAllPartAdminsQuery();
+  const { data: staffData, isLoading: staffLoading } = useGetAllStaffQuery();
+  const { data: financeData, isLoading: financeLoading } =
+    useGetAllFinanceQuery();
+  const { data: visitorStatsData } = useGetVisitorStatsQuery();
+
   const { data: developersData, isLoading: developersLoading } =
     useGetAllDevelopersQuery();
   const { data: allVehicleData, isLoading: bikesLoading } = useGetBikesQuery(
@@ -48,6 +51,21 @@ const BranchQueries = () => {
   );
   const { data: newCustomersData, isLoading: newCustomersLoading } =
     useGetNewCustomersQuery({ limit: 1 }, { skip: false });
+
+  // Admin roles Super-Admin can assign / every account across all roles.
+  const adminRolesCount =
+    (branchManagersData?.count ?? 0) +
+    (serviceAdminsData?.count ?? 0) +
+    (partAdminsData?.count ?? 0);
+  const adminRolesLoading =
+    managersLoading || serviceAdminsLoading || partAdminsLoading;
+  const allStaffCount =
+    adminRolesCount +
+    (staffData?.count ?? 0) +
+    (financeData?.count ?? 0) +
+    (developersData?.count ?? 0);
+  const allStaffLoading =
+    adminRolesLoading || staffLoading || financeLoading || developersLoading;
 
   const stats: Omit<StatCardProps, "index">[] = [
     {
@@ -59,42 +77,20 @@ const BranchQueries = () => {
       action: { label: "View Branches", href: "/admin/branches" },
     },
     {
-      title: "Add Branch Admins",
-      value: branchManagersData?.count ?? 0,
+      title: "Add Admin. Roles",
+      value: adminRolesCount,
       icon: Users,
-      loading: managersLoading,
-      description: "Active managers",
-      action: { label: "Add Manager", href: "/admin/branches/managers" },
-    },
-    {
-      title: "Add Service Admins",
-      value: serviceManagersData?.count ?? 0,
-      icon: Settings,
-      loading: serviceManagersLoading,
-      description: "Active service admins",
-      action: {
-        label: "Add Service Admin",
-        href: "/admin/branches/service-admins",
-      },
-    },
-    {
-      title: "Add Parts Admins",
-      value: partsAdminData?.count ?? 0,
-      icon: Wrench,
-      loading: partsAdminLoading,
-      description: "Active parts admins",
-      action: {
-        label: "View Parts Admins",
-        href: "/admin/branches/part-admins",
-      },
+      loading: adminRolesLoading,
+      description: "Branch, Service & Part admins",
+      action: { label: "Create Roles", href: "/admin/assign-role" },
     },
 
     {
       title: "View All Staff",
-      value: staffData?.count ?? 0,
+      value: allStaffCount,
       icon: PersonStanding,
-      loading: staffLoading,
-      description: "Active staff",
+      loading: allStaffLoading,
+      description: "Team members across all roles",
       action: {
         label: "View Staff",
         href: "/admin/viewStaff",
@@ -123,7 +119,7 @@ const BranchQueries = () => {
       description: describeCustomerSources(newCustomersData?.sourceCounts),
       action: { label: "Open", href: "/customers/new" },
     },
-        {
+    {
       title: "Developers",
       value: developersData?.count ?? 0,
       icon: LifeBuoy,

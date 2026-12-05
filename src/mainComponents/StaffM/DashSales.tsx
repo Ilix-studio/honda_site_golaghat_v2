@@ -14,6 +14,7 @@ import {
   User,
   Activity,
   FileText,
+  ClipboardList,
   Webhook,
   MessageSquare,
 } from "lucide-react";
@@ -26,21 +27,28 @@ import {
 
 import { StatCard, type StatCardProps } from "../Admin/AdminDash/StatCard";
 
+import { useGetMyLeavesQuery } from "@/redux-store/services/NewFeatures/leaveApi";
 import { useGetAllBookingsQuery } from "@/redux-store/services/BikeSystemApi2/ServiceBookAdminApi";
 
+import { useGetSaleFormsQuery } from "@/redux-store/services/saleFormApi";
 import { useGetQuotationsQuery } from "@/redux-store/services/NewFeatures/quotationApi";
 import RoleOnboarding from "@/mainComponents/shared/RoleOnboarding";
 import CustomerQueries from "@/mainComponents/BranchM/Tabs/CustomerQuery";
 import WhatYouUpload from "../WhatYouUpload";
 
-const STAFF_DASHBOARD_TAB_KEY = "staffDashboard";
+const SALES_DASHBOARD_TAB_KEY = "staffDashboard"; // key kept so a persisted tab choice survives the rename
 
-const DashStaff = () => {
+const DashSales = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { user, isAuthenticated } = useAppSelector(selectAuth);
+
+  const { data: myLeaveData, isLoading: myLeaveLoading } = useGetMyLeavesQuery(
+    {},
+    { skip: !isAuthenticated },
+  );
   const activeTab =
-    useAppSelector(selectActiveTab(STAFF_DASHBOARD_TAB_KEY)) ?? "operations";
+    useAppSelector(selectActiveTab(SALES_DASHBOARD_TAB_KEY)) ?? "operations";
   const [currentTime, setCurrentTime] = useState(new Date());
 
   // RTK Query hooks — skip until authenticated to avoid 401s
@@ -50,6 +58,13 @@ const DashStaff = () => {
   const { data: quotationsData, isLoading: quotationsLoading } =
     useGetQuotationsQuery({ limit: 1 }, { skip: !isAuthenticated });
 
+  const { data: saleFormsData, isLoading: saleFormsLoading } =
+    useGetSaleFormsQuery({ limit: 1 }, { skip: !isAuthenticated });
+  const { data: returnedFormsData } = useGetSaleFormsQuery(
+    { status: "RETURNED", limit: 1 },
+    { skip: !isAuthenticated },
+  );
+
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 60_000);
     return () => clearInterval(timer);
@@ -57,7 +72,7 @@ const DashStaff = () => {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/staff/login");
+      navigate("/sales/login");
     }
   }, [isAuthenticated, navigate]);
 
@@ -71,6 +86,17 @@ const DashStaff = () => {
   // Stat cards built from live query data
   const operationsStats: Omit<StatCardProps, "index">[] = [
     {
+      title: "Sale Forms",
+      value: saleFormsData?.pagination.total ?? 0,
+      icon: ClipboardList,
+      loading: saleFormsLoading,
+      description: returnedFormsData?.pagination.total
+        ? `${returnedFormsData.pagination.total} returned by Finance`
+        : "Fill and track sale applications",
+      action: { label: "Open Sale Forms", href: "/sales/sale-forms" },
+      highlight: (returnedFormsData?.pagination.total ?? 0) > 0,
+    },
+    {
       title: "Create Quotation",
       value: quotationsData?.total ?? 0,
       icon: FileText,
@@ -80,12 +106,11 @@ const DashStaff = () => {
     },
     {
       title: "Apply Leave",
-      //Add Badge
-      value: 0,
+      value: myLeaveData?.data?.length ?? 0,
       icon: Activity,
-      loading: false,
-      description: "Leave Application",
-      action: { label: "Open", href: "/staff/apply-leave" },
+      loading: myLeaveLoading,
+      description: "My Leave Application",
+      action: { label: "Open", href: "/sales/apply-leave" },
     },
 
     {
@@ -131,7 +156,7 @@ const DashStaff = () => {
               <div className='flex items-center gap-2 mb-3'>
                 <div className='h-1 w-8 bg-black rounded-full' />
                 <span className='text-black text-xs font-semibold tracking-[0.2em] uppercase'>
-                  Staff Access Panel
+                  Sales Panel
                 </span>
               </div>
               <h1 className='text-3xl md:text-4xl font-bold text-black tracking-tight'>
@@ -174,7 +199,7 @@ const DashStaff = () => {
         <Tabs
           value={activeTab}
           onValueChange={(v) =>
-            dispatch(setActiveTab({ key: STAFF_DASHBOARD_TAB_KEY, value: v }))
+            dispatch(setActiveTab({ key: SALES_DASHBOARD_TAB_KEY, value: v }))
           }
           className='w-full'
         >
@@ -244,4 +269,4 @@ const DashStaff = () => {
   );
 };
 
-export default DashStaff;
+export default DashSales;

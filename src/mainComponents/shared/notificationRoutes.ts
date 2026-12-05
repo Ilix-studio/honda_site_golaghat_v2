@@ -3,7 +3,8 @@ export type NotificationRouteRole =
   | "Branch-Admin"
   | "Service-Admin"
   | "Part-Admin"
-  | "Staff";
+  | "Sales"
+  | "Finance";
 
 type NotificationRouteInput = {
   role?: string | null;
@@ -15,7 +16,8 @@ const ROLE_NOTIFICATION_PATHS: Record<NotificationRouteRole, string> = {
   "Branch-Admin": "/manager/notifications",
   "Service-Admin": "/service-admin/notifications",
   "Part-Admin": "/part-admin/notifications",
-  Staff: "/staff/notifications",
+  Sales: "/sales/notifications",
+  Finance: "/finance-team/notifications",
 };
 
 export const getNotificationRoutePath = ({

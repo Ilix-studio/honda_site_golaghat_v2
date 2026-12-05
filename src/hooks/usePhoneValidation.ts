@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { debounce } from "lodash";
 import { useCheckPhoneNumberMutation } from "@/redux-store/services/customer/phoneValidateApi";
 
@@ -30,6 +30,11 @@ export const usePhoneValidation = (): UsePhoneValidationReturn => {
     message: null,
   });
 
+  // The number most recently typed or validated. A lookup for an older number
+  // can resolve last on a slow connection; without this it would overwrite the
+  // state with that number's result.
+  const latestPhoneRef = useRef("");
+
   const [checkPhoneNumber] = useCheckPhoneNumberMutation();
 
   // Format phone number input
@@ -46,6 +51,7 @@ export const usePhoneValidation = (): UsePhoneValidationReturn => {
   // Check if phone number exists in database using RTK Query
   const validatePhoneNumber = useCallback(
     async (phone: string): Promise<void> => {
+      latestPhoneRef.current = phone;
       if (!isValidPhoneFormat(phone)) {
         setValidationState({
           isValid: false,
@@ -66,6 +72,7 @@ export const usePhoneValidation = (): UsePhoneValidationReturn => {
 
       try {
         const result = await checkPhoneNumber({ phoneNumber: phone }).unwrap();
+        if (latestPhoneRef.current !== phone) return;
 
         setValidationState({
           isValid: true,
@@ -77,6 +84,7 @@ export const usePhoneValidation = (): UsePhoneValidationReturn => {
             : "Phone number not found.",
         });
       } catch (error: any) {
+        if (latestPhoneRef.current !== phone) return;
         console.error("Phone validation error:", error);
         setValidationState({
           isValid: false,
@@ -105,6 +113,7 @@ export const usePhoneValidation = (): UsePhoneValidationReturn => {
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const formattedPhone = formatPhoneNumber(e.target.value);
       setPhoneNumber(formattedPhone);
+      latestPhoneRef.current = formattedPhone;
 
       // Reset validation state when user clears input
       if (formattedPhone.length === 0) {

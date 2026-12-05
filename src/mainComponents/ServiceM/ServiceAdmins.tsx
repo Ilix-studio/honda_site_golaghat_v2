@@ -58,6 +58,7 @@ import {
   type UserListItem,
 } from "../../redux-store/services/adminApi";
 import { useGetBranchesQuery } from "../../redux-store/services/branchApi";
+import { nameError, emailError, phoneError } from "@/lib/userValidation";
 
 // ─── Form State ──────────────────────────────────────────────────────────────
 
@@ -150,19 +151,12 @@ const ServiceAdmins: React.FC = () => {
   const validateForm = (): boolean => {
     const errors: Partial<Record<keyof CreateServiceAdminForm, string>> = {};
 
-    if (!formData.name.trim()) errors.name = "Name is required";
-    if (!formData.email.trim()) {
-      errors.email = "Email is required";
-    } else if (
-      !/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(formData.email)
-    ) {
-      errors.email = "Invalid email format";
-    }
-    if (!formData.phoneNumber.trim()) {
-      errors.phoneNumber = "Phone number is required";
-    } else if (!/^[6-9]\d{9}$/.test(formData.phoneNumber)) {
-      errors.phoneNumber = "Enter a valid 10-digit phone number";
-    }
+    const nameErr = nameError(formData.name);
+    if (nameErr) errors.name = nameErr;
+    const emailErr = emailError(formData.email);
+    if (emailErr) errors.email = emailErr;
+    const phoneErr = phoneError(formData.phoneNumber);
+    if (phoneErr) errors.phoneNumber = phoneErr;
     if (!formData.address.trim()) errors.address = "Address is required";
     if (!isBranchAdmin && !formData.branch)
       errors.branch = "Branch is required";
