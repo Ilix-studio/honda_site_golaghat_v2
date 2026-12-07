@@ -19,6 +19,9 @@ interface SaleFormListResponse {
   success: boolean;
   data: SaleForm[];
   pagination: { page: number; limit: number; total: number; pages: number };
+  /** Sales only: branch-wide forms submitted to Finance (count, no access). */
+  branchSubmittedCount?: number;
+  branchSubmittedBy?: { name: string; count: number }[];
 }
 
 interface SaleFormResponse {

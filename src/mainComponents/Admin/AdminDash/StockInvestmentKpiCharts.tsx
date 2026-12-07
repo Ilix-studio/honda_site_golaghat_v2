@@ -143,7 +143,7 @@ export default function StockInvestmentKpiCharts() {
   const stockInvestmentAmount = totals?.totalCostPrice ?? 0;
   const partsInvestmentAmount = Math.round(partsStatus?.data.totalRevenue ?? 0);
   const totalInvestment = stockInvestmentAmount + partsInvestmentAmount;
-  const investmentGap = Math.round(totalInvestment - totalRevenue);
+  const netProfit = Math.round(totalRevenue - totalInvestment);
 
   // Vehicles whose stock row is flagged "Sold". Challan sales are already in
   // here — creating a challan flips the stock row — so the challan tile below
@@ -330,58 +330,54 @@ export default function StockInvestmentKpiCharts() {
         <div className='sm:col-span-2 lg:col-span-3'>
           <MetricTile
             index={2}
-            label='Investment − Revenue'
+            label='Revenue − Investment'
             packed
-            value={`${investmentGap < 0 ? "−" : ""}${inr(Math.abs(investmentGap))}`}
+            value={`${netProfit < 0 ? "−" : ""}${inr(Math.abs(netProfit))}`}
             note={
               <div className='mt-2 space-y-1 border-t-2 border-dotted border-black pt-3 text-sm text-gray-900'>
+                <p className='flex justify-between gap-3'>
+                  <span>
+                    <span className='inline-block w-4 font-bold'>+</span>Total
+                    Revenue
+                  </span>
+                  <span className='tabular-nums'>{inr(totalRevenue)}</span>
+                </p>
+                <p className='flex justify-between gap-3'>
+                  <span>
+                    <span className='inline-block w-4 font-bold'>−</span>Total
+                    Investment
+                  </span>
+                  <span className='tabular-nums'>{inr(totalInvestment)}</span>
+                </p>
                 {[
-                  ["Total Stock Investment", stockInvestmentAmount, "+"],
-                  ["Total Parts Investment", partsInvestmentAmount, "+"],
-                ].map(([label, amount, sign]) => (
+                  ["Stock Investment", stockInvestmentAmount],
+                  ["Parts Investment", partsInvestmentAmount],
+                ].map(([label, amount]) => (
                   <p
                     key={label as string}
-                    className='flex justify-between gap-3'
+                    className='flex justify-between gap-3 pl-8 text-xs text-gray-600'
                   >
-                    <span>
-                      <span className='inline-block w-4 font-bold'>{sign}</span>
-                      {label}
-                    </span>
+                    <span>{label}</span>
                     <span className='tabular-nums'>
                       {inr(amount as number)}
                     </span>
                   </p>
                 ))}
-                <p className='flex justify-between gap-3 border-t border-gray-400 pt-1 font-semibold'>
-                  <span>
-                    <span className='inline-block w-4'>=</span>Total Investment
-                  </span>
-                  <span className='tabular-nums'>{inr(totalInvestment)}</span>
-                </p>
-                <p className='flex justify-between gap-3'>
-                  <span>
-                    <span className='inline-block w-4 font-bold'>−</span>Total
-                    Revenue
-                  </span>
-                  <span className='tabular-nums'>{inr(totalRevenue)}</span>
-                </p>
                 <p className='flex justify-between gap-3 border-t border-gray-400 pt-1 font-bold'>
                   <span>
                     <span className='inline-block w-4'>=</span>
-                    {investmentGap > 0
-                      ? "Still to recover"
-                      : "Revenue is ahead"}
+                    {netProfit >= 0 ? "Net Profit" : "Net Loss"}
                   </span>
                   <span className='tabular-nums'>
-                    {investmentGap < 0 ? "−" : ""}
-                    {inr(Math.abs(investmentGap))}
+                    {netProfit < 0 ? "−" : ""}
+                    {inr(Math.abs(netProfit))}
                   </span>
                 </p>
               </div>
             }
-            bg={investmentGap > 0 ? "bg-red-50" : "bg-green-50"}
-            text={investmentGap > 0 ? "text-red-700" : "text-green-700"}
-            sub={investmentGap > 0 ? "text-red-500" : "text-green-500"}
+            bg={netProfit < 0 ? "bg-red-50" : "bg-green-50"}
+            text={netProfit < 0 ? "text-red-700" : "text-green-700"}
+            sub={netProfit < 0 ? "text-red-500" : "text-green-500"}
           />
         </div>
       </div>

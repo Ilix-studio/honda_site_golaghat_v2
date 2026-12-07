@@ -28,7 +28,6 @@ import {
 import { StatCard, type StatCardProps } from "../Admin/AdminDash/StatCard";
 
 import { useGetMyLeavesQuery } from "@/redux-store/services/NewFeatures/leaveApi";
-import { useGetAllBookingsQuery } from "@/redux-store/services/BikeSystemApi2/ServiceBookAdminApi";
 
 import { useGetSaleFormsQuery } from "@/redux-store/services/saleFormApi";
 import { useGetQuotationsQuery } from "@/redux-store/services/NewFeatures/quotationApi";
@@ -52,9 +51,6 @@ const DashSales = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
 
   // RTK Query hooks — skip until authenticated to avoid 401s
-  const { data: serviceBookingData, isLoading: serviceBookingLoading } =
-    useGetAllBookingsQuery({ page: 1, limit: 1 }, { skip: !isAuthenticated });
-
   const { data: quotationsData, isLoading: quotationsLoading } =
     useGetQuotationsQuery({ limit: 1 }, { skip: !isAuthenticated });
 
@@ -87,12 +83,12 @@ const DashSales = () => {
   const operationsStats: Omit<StatCardProps, "index">[] = [
     {
       title: "Sale Forms",
-      value: saleFormsData?.pagination.total ?? 0,
+      value: saleFormsData?.branchSubmittedCount ?? 0,
       icon: ClipboardList,
       loading: saleFormsLoading,
       description: returnedFormsData?.pagination.total
-        ? `${returnedFormsData.pagination.total} returned by Finance`
-        : "Fill and track sale applications",
+        ? `${returnedFormsData.pagination.total} of yours returned by Finance`
+        : "Sale forms submitted to Finance",
       action: { label: "Open Sale Forms", href: "/sales/sale-forms" },
       highlight: (returnedFormsData?.pagination.total ?? 0) > 0,
     },
@@ -102,7 +98,7 @@ const DashSales = () => {
       icon: FileText,
       loading: quotationsLoading,
       description: "Build a customer price quotation",
-      action: { label: "Open Quotations", href: "/staff/quotations" },
+      action: { label: "Open Quotations", href: "/sales/quotations" },
     },
     {
       title: "Apply Leave",
@@ -115,10 +111,8 @@ const DashSales = () => {
 
     {
       title: "Sell Scanfleet Stickers",
-      value: serviceBookingData?.total ?? 0,
       icon: User,
-      loading: serviceBookingLoading,
-      description: "Number of stickers sold",
+      description: "Sell a ScanFleet sticker to a customer",
       action: {
         label: "Sell Stickers",
         href: "/buy-sticker",
@@ -175,7 +169,7 @@ const DashSales = () => {
               <Button
                 data-onboarding='dashboard-profile'
                 className='text-black text-xs gap-1.5 font-medium px-3 py-1.5 rounded-full border-2 bg-white border-black hover:bg-blue-700/10 hover:text-orange-700 transition-all duration-200'
-                onClick={() => navigate("/staff/profile")}
+                onClick={() => navigate("/sales/profile")}
               >
                 <Webhook className='h-3 w-3 text-black' /> See Profile
               </Button>

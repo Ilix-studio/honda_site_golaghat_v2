@@ -149,13 +149,14 @@ export const UPLOAD_OWNERSHIP: {
       "Challan",
       "Sales Report Upload",
       "Create Quotation",
+      "Sale Form",
     ],
   },
   {
     role: "Service-Admin",
     scope: "Workshop",
     color: REVENUE_FAMILIES.service.color,
-    owns: ["Job-Card Upload Invoice"],
+    owns: ["Service Invoice Upload (PDF)"],
     // Customers raise these from the customer app; the Service-Admin works the
     // queue (branch-scoped) and moves them through their status, but never
     // creates one — hence a read, not an upload.
@@ -168,21 +169,30 @@ export const UPLOAD_OWNERSHIP: {
     role: "Part-Admin",
     scope: "Parts counter",
     color: REVENUE_FAMILIES.parts.color,
-    owns: ["Parts Stock Upload", "Part Delivery (CPTOS)"],
+    owns: ["Parts Stock Upload", "Part Delivery (CPTOS)", "Counter Sale Upload"],
   },
   {
     role: "Sales",
     color: REVENUE_FAMILIES.vehicle.color,
-    owns: ["Create Quotation"],
+    owns: ["Create Quotation", "Sale Form"],
     // Branch-scoped reads, all of them someone else's artifact: Counter Sale is
     // a Part-Admin upload, Accident Reports are filed by customers, and the
-    // finance and message forms are filled in on the public site.
+    // finance and message forms are filled in on the public site. Other Sales
+    // users' sale forms are never opened — only counted.
     reads: [
       "Finance Enquiry",
       "Messages by Users",
       "Accident Reports",
       "Counter Sales",
     ],
+  },
+  {
+    role: "Finance",
+    scope: "Sale form approval",
+    color: REVENUE_FAMILIES.vehicle.color,
+    // Finance never creates a sale form: it reviews what Sales submits, takes
+    // the customer's OTP signature and approves, which marks the bike Sold.
+    owns: ["Sale Form Approval (OTP)", "Sales Records Export"],
   },
 ];
 

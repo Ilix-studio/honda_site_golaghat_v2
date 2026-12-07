@@ -19,7 +19,7 @@ function LoginServiceAdmins() {
       links={[
         { to: "/manager-login", label: "Sign in as Branch Admin" },
         { to: "/part-admin/login", label: "Sign in as Parts Admin" },
-        { to: "/staff/login", label: "Sign in as Staff Account" },
+        { to: "/sales/login", label: "Sign in as Sales Account" },
         { to: "/", label: "Go to HomePage" },
       ]}
       onPasswordLogin={async (credentials) => {
