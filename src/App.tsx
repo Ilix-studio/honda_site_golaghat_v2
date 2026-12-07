@@ -202,6 +202,8 @@ const App: React.FC = () => {
         {/* Legacy "Staff" URLs — the role is now Sales */}
         <Route path='/staff/login' element={<Navigate to='/sales/login' replace />} />
         <Route path='/staff/dashboard' element={<Navigate to='/sales/dashboard' replace />} />
+        <Route path='/staff/quotations' element={<Navigate to='/sales/quotations' replace />} />
+        <Route path='/staff/profile' element={<Navigate to='/sales/profile' replace />} />
 
         {/* SALES AUTH — login page, no header */}
         {salesAuthRoutes.map(({ path, component }) =>

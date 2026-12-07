@@ -189,6 +189,15 @@ export const STATUS_LABEL: Record<SaleFormStatus, string> = {
   FINANCE_APPROVED: "Approved",
 };
 
+/** Sales sees an approved form as finished; everyone else sees Finance's "Approved". */
+export const statusLabel = (
+  status: SaleFormStatus,
+  role?: string | null,
+): string =>
+  status === "FINANCE_APPROVED" && role === "Sales"
+    ? "Complete"
+    : STATUS_LABEL[status];
+
 /** Where each role's sale-form pages live. */
 export const saleFormBasePath = (role?: string | null): string => {
   switch (role) {

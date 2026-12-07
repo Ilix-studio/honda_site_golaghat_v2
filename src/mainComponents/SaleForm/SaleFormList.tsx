@@ -15,11 +15,12 @@ import {
 import {
   DELETED_RETENTION_DAYS,
   saleFormBasePath,
-  STATUS_LABEL,
+  statusLabel,
   type SaleFormStatus,
 } from "@/types/saleForm.types";
 
 export const StatusBadge = ({ status }: { status: SaleFormStatus }) => {
+  const role = useAppSelector(selectUserRole);
   const tone: Record<SaleFormStatus, string> = {
     DRAFT: "bg-gray-100 text-gray-700",
     PENDING_FINANCE: "bg-amber-100 text-amber-800",
@@ -28,7 +29,7 @@ export const StatusBadge = ({ status }: { status: SaleFormStatus }) => {
   };
   return (
     <Badge className={`${tone[status]} hover:${tone[status]}`}>
-      {STATUS_LABEL[status]}
+      {statusLabel(status, role)}
     </Badge>
   );
 };
@@ -121,7 +122,7 @@ const SaleFormList = () => {
                     ? "Delete requests"
                     : f === "DELETED"
                       ? "Deleted"
-                      : STATUS_LABEL[f]}
+                      : statusLabel(f, role)}
               </button>
             ))}
           </div>
@@ -133,6 +134,24 @@ const SaleFormList = () => {
             </Button>
           )}
         </div>
+
+        {role === "Sales" && (data?.branchSubmittedCount ?? 0) > 0 && (
+          <Card>
+            <CardContent className='p-4'>
+              <p className='text-sm font-semibold text-gray-900'>
+                {data?.branchSubmittedCount} sale form
+                {data?.branchSubmittedCount === 1 ? "" : "s"} submitted to Finance
+              </p>
+              <ul className='mt-1 space-y-0.5 text-xs text-gray-600'>
+                {data?.branchSubmittedBy?.map((r) => (
+                  <li key={r.name}>
+                    {r.name} · {r.count}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        )}
 
         {canExport && (
           <div className='flex flex-wrap items-end gap-2'>

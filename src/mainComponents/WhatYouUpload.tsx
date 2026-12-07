@@ -55,7 +55,7 @@ const WhatYouUpload = () => {
               ))}
             </div>
 
-            <div className='grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+            <div className='grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-5'>
               {UPLOAD_OWNERSHIP.map((branch) => (
                 <div
                   key={branch.role}
