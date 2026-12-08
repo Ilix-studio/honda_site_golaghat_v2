@@ -24,10 +24,7 @@ import {
   type CustomerSourceTag,
 } from "@/redux-store/services/customer/customerAdminApi";
 import { CUSTOMER_SOURCE_META } from "./customerSources";
-import { Link, useNavigate } from "react-router-dom";
-import { useAppSelector } from "@/hooks/redux";
-import { selectUserRole } from "@/redux-store/slices/authSlice";
-import { saleFormBasePath } from "@/types/saleForm.types";
+import { useNavigate } from "react-router-dom";
 
 const SOURCE_LABEL: Record<string, string> = {
   otp: "Self sign-up (OTP)",
@@ -46,9 +43,6 @@ const sourceLabelFor = (creationSource: string | undefined) =>
   !creationSource ? "Old Csv" : (SOURCE_LABEL[creationSource] ?? creationSource);
 
 export default function NewCustomerList() {
-  const role = useAppSelector(selectUserRole);
-  const canOpenSaleForm = ["Sales", "Finance", "Branch-Admin", "Super-Admin"].includes(role ?? "");
-  const canEditSaleForm = ["Sales", "Finance", "Branch-Admin"].includes(role ?? "");
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -221,7 +215,6 @@ export default function NewCustomerList() {
                       <th className='py-2 pr-4'>Detected in</th>
                       <th className='py-2 pr-4'>Created via</th>
                       <th className='py-2 pr-4'>Vehicle</th>
-                      <th className='py-2 pr-4'>Warranty &amp; membership</th>
                       <th className='py-2 pr-4'>Joined</th>
                     </tr>
                   </thead>
@@ -313,7 +306,7 @@ export default function NewCustomerList() {
                                   variant='outline'
                                   className='bg-blue-50 text-blue-700 border-blue-200 cursor-help'
                                 >
-                                  Assigned
+                                  {c.modelName || "Assigned"}
                                   <Info className='ml-1 h-3 w-3' />
                                 </Badge>
                               </TooltipTrigger>
@@ -334,6 +327,13 @@ export default function NewCustomerList() {
                                 </div>
                               </TooltipContent>
                             </Tooltip>
+                          ) : c.modelName ? (
+                            <Badge
+                              variant='outline'
+                              className='bg-gray-50 text-gray-700 border-gray-200'
+                            >
+                              {c.modelName}
+                            </Badge>
                           ) : (
                             <Badge
                               variant='outline'
@@ -341,42 +341,6 @@ export default function NewCustomerList() {
                             >
                               None
                             </Badge>
-                          )}
-                        </td>
-                        <td className='py-2 pr-4'>
-                          {!c.saleForm ? (
-                            <span className='text-gray-400'>—</span>
-                          ) : (
-                            <div className='space-y-1'>
-                              {(["ew", "amc", "joy_club", "rsa"] as const)
-                                .filter((k) => c.saleForm!.membership?.[k])
-                                .map((k) => {
-                                  const plan = c.saleForm!.vasPlans.find((p) => p.key === k);
-                                  const label = { ew: "EW", amc: "AMC", joy_club: "Joy Club", rsa: "RSA" }[k];
-                                  return (
-                                    <div key={k} className='text-xs'>
-                                      <span className='font-medium'>{label}</span>
-                                      {plan && (
-                                        <span className='text-gray-500'>
-                                          {" "}
-                                          · {plan.name} · {plan.years} yr · ₹{plan.price.toLocaleString("en-IN")}
-                                        </span>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              {!Object.values(c.saleForm.membership ?? {}).some(Boolean) && (
-                                <span className='text-gray-400 text-xs'>None sold</span>
-                              )}
-                              {canOpenSaleForm && (
-                                <Link
-                                  to={`${saleFormBasePath(role)}/${c.saleForm._id}`}
-                                  className='text-xs text-blue-600 underline'
-                                >
-                                  {canEditSaleForm ? "Edit" : "View"}
-                                </Link>
-                              )}
-                            </div>
                           )}
                         </td>
                         <td className='py-2 pr-4 text-gray-500'>

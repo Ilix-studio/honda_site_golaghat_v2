@@ -1,3 +1,4 @@
+import UploadBorder from "@/mainComponents/shared/UploadBorder";
 import { useState, useEffect } from "react";
 import { celebrate } from "@/lib/celebrate";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -554,7 +555,8 @@ const AddBikeImage = () => {
                   <div className='flex items-center justify-between'>
                     <Label>Selected Images ({selectedImages.length})</Label>
                     {uploadMode === "multiple" && (
-                      <Button
+                      <UploadBorder active={!isUploading}>
+<Button
                         onClick={uploadMultipleImages}
                         disabled={isUploading}
                         className='bg-blue-600 hover:bg-blue-700'
@@ -568,6 +570,7 @@ const AddBikeImage = () => {
                           `Upload All (${selectedImages.length})`
                         )}
                       </Button>
+</UploadBorder>
                     )}
                   </div>
 

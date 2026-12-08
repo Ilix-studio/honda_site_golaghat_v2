@@ -23,6 +23,7 @@ import {
   Activity,
   ReceiptText,
   Bike,
+  UserPlus,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { selectAuth } from "../../redux-store/slices/authSlice";
@@ -159,6 +160,17 @@ const BranchManagerDashboard = () => {
       description: describeCustomerSources(newCustomersData?.sourceCounts),
       ctaText: "Open",
       ctaHref: "/customers/new",
+    },
+    {
+      key: "manual-register",
+      title: "Manual Register",
+      badgeText: "Customers",
+      badgeColor: "#10B981",
+      gradient: "green",
+      icon: UserPlus,
+      description: "Register a customer by hand with their phone number",
+      ctaText: "Register Customer",
+      ctaHref: "/manager/customers/signup",
     },
     {
       key: "catalogue",

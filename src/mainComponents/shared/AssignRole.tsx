@@ -230,7 +230,12 @@ const AssignRole: React.FC = () => {
                   Application ID and password are generated and emailed to them.
                 </CardDescription>
               </div>
-              <Button asChild variant='outline' size='sm' className='shrink-0'>
+              <Button
+                asChild
+                variant='outline'
+                size='sm'
+                className='shrink-0 border-red-500 hover:border-red-600'
+              >
                 <Link
                   to={isSuperAdmin ? "/admin/viewStaff" : "/manager/view-staff"}
                 >

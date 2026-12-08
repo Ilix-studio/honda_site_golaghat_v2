@@ -146,15 +146,17 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
     }
   };
 
-  const handleVerifyOtp = async () => {
-    if (otp.length !== 6 || !confirmationResult || isBusy) return;
+  // `code` is passed by the input's onComplete: it fires in the same tick as
+  // the last digit, before the `otp` state has caught up.
+  const handleVerifyOtp = async (code: string = otp) => {
+    if (code.length !== 6 || !confirmationResult || isBusy) return;
     setError(null);
     setIsConfirming(true);
 
     try {
       let idToken = idTokenRef.current;
       if (!idToken) {
-        const result = await confirmationResult.confirm(otp);
+        const result = await confirmationResult.confirm(code);
         idToken = await result.user.getIdToken();
         idTokenRef.current = idToken;
         // The Firebase session only proves phone ownership — the backend
@@ -297,6 +299,7 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
               maxLength={6}
               value={otp}
               onChange={setOtp}
+              onComplete={handleVerifyOtp}
               disabled={isBusy}
             >
               <InputOTPGroup>
@@ -320,7 +323,7 @@ const OtpLoginForm: React.FC<OtpLoginFormProps> = ({
 
           <Button
             type='button'
-            onClick={handleVerifyOtp}
+            onClick={() => handleVerifyOtp()}
             disabled={otp.length !== 6 || isBusy}
             className={buttonClass}
           >

@@ -248,7 +248,7 @@ export default function SuperOverviewKpiCharts() {
   const vehicleRevenue =
     (stockAssign?.data.totals.totalRevenue ?? 0) +
     (csvStockAssign?.data.totals.totalRevenue ?? 0) +
-    (salesReport?.data.totals.totalPayment ?? 0);
+    (salesReport?.data.totals.revenue ?? 0);
 
   /**
    * `fill` rides on the datum rather than on <Bar>, so the tooltip swatch picks

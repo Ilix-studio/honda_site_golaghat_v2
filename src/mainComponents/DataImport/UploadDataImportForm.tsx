@@ -1,3 +1,4 @@
+import UploadBorder from "@/mainComponents/shared/UploadBorder";
 import { useRef, useState } from "react";
 import { celebrate } from "@/lib/celebrate";
 import { useNavigate } from "react-router-dom";
@@ -311,7 +312,8 @@ export default function UploadDataImportForm({
           )}
 
           <div className='flex gap-3'>
-            <Button
+            <UploadBorder active={!(!file || !datasetType || (isSuperAdmin && !branchId) || isBusy)}>
+<Button
               onClick={() => runPreview()}
               disabled={
                 !file || !datasetType || (isSuperAdmin && !branchId) || isBusy
@@ -327,6 +329,7 @@ export default function UploadDataImportForm({
                 "Preview"
               )}
             </Button>
+</UploadBorder>
             <button
               className='mx-auto mt-4 w-full bg-blue-900 text-white hover:bg-blue-700'
               onClick={() => navigate(dashboardPath)}
@@ -416,7 +419,8 @@ export default function UploadDataImportForm({
             )}
 
             <div className='flex gap-3'>
-              <Button
+              <UploadBorder active={!(preview.missingRequired.length > 0 || isBusy)}>
+<Button
                 onClick={handleCommit}
                 disabled={preview.missingRequired.length > 0 || isBusy}
                 className='bg-emerald-600 hover:bg-emerald-700'
@@ -430,6 +434,7 @@ export default function UploadDataImportForm({
                   "Confirm & Import"
                 )}
               </Button>
+</UploadBorder>
               <Button variant='ghost' onClick={resetAll}>
                 Cancel
               </Button>

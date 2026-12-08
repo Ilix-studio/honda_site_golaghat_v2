@@ -41,6 +41,8 @@ export interface NewCustomerDTO {
     membership: { ew: boolean; amc: boolean; joy_club: boolean; rsa: boolean };
     vasPlans: { key: string; name: string; years: number; price: number }[];
   } | null;
+  /** Model name shown in the Vehicle column — same value as the Sales Report's Model Name. */
+  modelName?: string | null;
   hasVehicle: boolean;
   vehicleSummary?: {
     engineNumber: string | null;

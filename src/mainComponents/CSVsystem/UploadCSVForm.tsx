@@ -1,5 +1,6 @@
 // src/components/admin/forms/UploadCSVForm.tsx
 
+import UploadBorder from "@/mainComponents/shared/UploadBorder";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -443,7 +444,8 @@ const UploadCSVForm = () => {
 
             {/* Submit Button - Hidden on Success */}
             {uploadStage !== "success" && (
-              <Button
+              <UploadBorder active={!isSubmitDisabled} fullWidth>
+<Button
                 onClick={handleSubmit}
                 disabled={isSubmitDisabled}
                 className='w-full'
@@ -460,6 +462,7 @@ const UploadCSVForm = () => {
                   </>
                 )}
               </Button>
+</UploadBorder>
             )}
           </CardContent>
         </Card>

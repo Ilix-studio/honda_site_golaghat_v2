@@ -14,6 +14,9 @@ import {
 
 import {
   useGetAllServiceAdminsQuery,
+  useGetAllPartAdminsQuery,
+  useGetAllStaffQuery,
+  useGetAllFinanceQuery,
 } from "../../../redux-store/services/adminApi";
 import { useGetSaleFormsQuery } from "@/redux-store/services/saleFormApi";
 import { useGetAllVASQuery } from "@/redux-store/services/BikeSystemApi2/VASApi";
@@ -31,6 +34,20 @@ const OperationOpz = () => {
 
   const { data: serviceAdminsData, isLoading: serviceAdminsLoading } =
     useGetAllServiceAdminsQuery();
+  const { data: partAdminsData, isLoading: partAdminsLoading } =
+    useGetAllPartAdminsQuery();
+  const { data: salesData, isLoading: salesLoading } = useGetAllStaffQuery();
+  const { data: financeData, isLoading: financeLoading } =
+    useGetAllFinanceQuery();
+
+  // Every role the Branch-Admin created; the endpoints are scoped to its branch.
+  const totalRolesCount =
+    (serviceAdminsData?.count ?? 0) +
+    (partAdminsData?.count ?? 0) +
+    (salesData?.count ?? 0) +
+    (financeData?.count ?? 0);
+  const totalRolesLoading =
+    serviceAdminsLoading || partAdminsLoading || salesLoading || financeLoading;
   const { data: myLeaveData, isLoading: myLeaveLoading } = useGetMyLeavesQuery(
     {},
   );
@@ -57,10 +74,10 @@ const OperationOpz = () => {
       badgeText: "Roles",
       badgeColor: "#F59E0B",
       gradient: "orange",
-      value: serviceAdminsData?.count ?? 0,
+      value: totalRolesCount,
       icon: Cog,
-      loading: serviceAdminsLoading,
-      description: "Create & manage Admins for your branch",
+      loading: totalRolesLoading,
+      description: "Service, Part, Sales & Finance users in your branch",
       ctaText: "Assign Roles",
       ctaHref: "/manager/assign-role",
     },

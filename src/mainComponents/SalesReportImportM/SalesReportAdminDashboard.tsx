@@ -201,7 +201,7 @@ export default function SalesReportAdminDashboard() {
         dir * a.batchId.localeCompare(b.batchId),
     );
   }, [batches, batchOrder]);
-  const totalPayment = batches.reduce((sum, b) => sum + b.totalPayment, 0);
+  const totalRevenue = batches.reduce((sum, b) => sum + b.revenue, 0);
   // Completed = imported rows; pending = still waiting on their three amounts.
   const totalRecords = batches.reduce((sum, b) => sum + b.totalRecords, 0);
   const totalPending = batches.reduce((sum, b) => sum + b.pendingCount, 0);
@@ -393,8 +393,8 @@ export default function SalesReportAdminDashboard() {
           />
           <MetricTile
             index={2}
-            label='Total Payment'
-            value={inr(totalPayment)}
+            label='Revenue (Ex-showroom)'
+            value={inr(totalRevenue)}
             bg='bg-emerald-50'
             text='text-emerald-900'
             sub='text-emerald-600'
@@ -449,7 +449,7 @@ export default function SalesReportAdminDashboard() {
                         : dateRange(b.firstSaleDate, b.lastSaleDate) ||
                           formatDate(b.importDate)
                     }
-                    subLabel={`${inr(b.totalPayment)}${b.pendingCount > 0 ? ` · ${b.pendingCount} pending` : ""}`}
+                    subLabel={`${inr(b.revenue)}${b.pendingCount > 0 ? ` · ${b.pendingCount} pending` : ""}`}
                     onOpen={() =>
                       setView(
                         b.totalRecords === 0 && canUpload

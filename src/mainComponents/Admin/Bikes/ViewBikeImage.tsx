@@ -1,3 +1,4 @@
+import UploadBorder from "@/mainComponents/shared/UploadBorder";
 import { useState, useEffect } from "react";
 import { celebrate } from "@/lib/celebrate";
 import { useParams, useNavigate } from "react-router-dom";
@@ -215,12 +216,14 @@ const UploadModal = ({
           <Button variant='outline' onClick={onClose}>
             Cancel
           </Button>
-          <Button
+          <UploadBorder active={!(files.length === 0 || uploading)}>
+<Button
             onClick={handleUpload}
             disabled={files.length === 0 || uploading}
           >
             {uploading ? "Uploading..." : `Upload ${files.length} Image(s)`}
           </Button>
+</UploadBorder>
         </div>
       </div>
     </DialogContent>

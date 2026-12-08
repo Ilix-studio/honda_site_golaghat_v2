@@ -10,6 +10,31 @@ import {
   UPLOAD_OWNERSHIP,
 } from "./Admin/AdminDash/SuperOverviewKpiCharts";
 
+// Customers upload nothing — they act on records the dealership already holds,
+// so they sit apart from the role columns above. Each entry maps to a real
+// /customer/* route.
+const CUSTOMER_ACTIONS: { label: string; detail: string }[] = [
+  { label: "Sign in with phone OTP", detail: "No password to remember" },
+  {
+    label: "View own vehicles",
+    detail: "Bike details, service history, accessories",
+  },
+  { label: "Book a service", detail: "Request a workshop appointment" },
+  {
+    label: "Confirm the final bill",
+    detail: "Approve the job card bill before it closes",
+  },
+  {
+    label: "Attach a tracking sticker",
+    detail: "Bind a ScanFleet sticker to a bike",
+  },
+  {
+    label: "Get notifications",
+    detail: "Service and bill updates, in-app and push",
+  },
+  { label: "Contact support", detail: "Reach the dealership from the app" },
+];
+
 const WhatYouUpload = () => {
   return (
     <div>
@@ -142,6 +167,31 @@ const WhatYouUpload = () => {
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className='mt-6 rounded-lg border border-l-4 border-l-sky-500 bg-muted/30 p-3'>
+            <p className='text-sm font-semibold text-gray-900'>Customer</p>
+            <p className='text-xs text-muted-foreground'>
+              Uploads nothing — uses the platform to follow up on their own bike
+            </p>
+            <ul className='mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3'>
+              {CUSTOMER_ACTIONS.map((a) => (
+                <li key={a.label} className='flex items-start gap-2'>
+                  <span
+                    className='mt-2 h-0.5 w-3 shrink-0 rounded-full bg-sky-500'
+                    aria-hidden='true'
+                  />
+                  <span>
+                    <span className='block text-xs font-medium text-gray-900'>
+                      {a.label}
+                    </span>
+                    <span className='block text-[11px] text-muted-foreground'>
+                      {a.detail}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </CardContent>
       </Card>

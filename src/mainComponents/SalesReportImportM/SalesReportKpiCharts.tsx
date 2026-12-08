@@ -25,7 +25,7 @@ import { useAppSelector } from "@/hooks/redux";
 import { selectAuth } from "@/redux-store/slices/authSlice";
 
 const monthlyConfig: ChartConfig = {
-  totalPayment: { label: "Total Payment", color: "var(--chart-1)" },
+  revenue: { label: "Revenue", color: "var(--chart-1)" },
 };
 
 /**
@@ -45,7 +45,7 @@ export default function SalesReportKpiCharts() {
     () =>
       (data?.data.monthly ?? []).map((m) => ({
         month: m.month,
-        totalPayment: m.totalPayment,
+        revenue: m.revenue,
       })),
     [data],
   );
@@ -58,7 +58,7 @@ export default function SalesReportKpiCharts() {
     );
   }
 
-  const totals = data?.data.totals ?? { totalRecords: 0, totalPayment: 0 };
+  const totals = data?.data.totals ?? { totalRecords: 0, totalPayment: 0, revenue: 0 };
   const byOutcome = data?.data.byOutcome ?? [];
   const byPurchaseType = data?.data.byPurchaseType ?? [];
 
@@ -82,8 +82,8 @@ export default function SalesReportKpiCharts() {
         />
         <MetricTile
           index={1}
-          label='Total Payment'
-          value={inr(totals.totalPayment)}
+          label='Revenue (Ex-showroom)'
+          value={inr(totals.revenue)}
           bg='bg-emerald-50'
           text='text-emerald-700'
           sub='text-emerald-500'
@@ -105,10 +105,10 @@ export default function SalesReportKpiCharts() {
           <Card>
             <CardHeader>
               <CardTitle className='text-base'>
-                Total Payment by Month
+                Revenue by Month
               </CardTitle>
               <CardDescription>
-                Sum of Total Payment across all branches, {year}
+                Ex-showroom revenue across all branches, {year} (insurance and registration excluded)
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -129,9 +129,9 @@ export default function SalesReportKpiCharts() {
                     type='monotone'
                     fillOpacity={0.25}
                     strokeWidth={2}
-                    dataKey='totalPayment'
-                    fill='var(--color-totalPayment)'
-                    stroke='var(--color-totalPayment)'
+                    dataKey='revenue'
+                    fill='var(--color-revenue)'
+                    stroke='var(--color-revenue)'
                   />
                 </AreaChart>
               </ChartContainer>
@@ -143,7 +143,7 @@ export default function SalesReportKpiCharts() {
               <CardHeader>
                 <CardTitle className='text-base'>By Purchase Type</CardTitle>
                 <CardDescription>
-                  Record count and total payment per purchase type
+                  Record count and ex-showroom revenue per purchase type
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -157,7 +157,7 @@ export default function SalesReportKpiCharts() {
                         {p.purchaseType}
                       </span>
                       <span className='text-gray-500'>
-                        {p.count} record(s) · {inr(p.totalPayment)}
+                        {p.count} record(s) · {inr(p.revenue)}
                       </span>
                     </div>
                   ))}

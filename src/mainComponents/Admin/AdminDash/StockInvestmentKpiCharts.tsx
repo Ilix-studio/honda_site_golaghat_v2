@@ -113,7 +113,7 @@ export default function StockInvestmentKpiCharts() {
     stockAssignStats?.data.totals.totalRevenue ?? 0;
   const csvStockAssignRevenue =
     csvStockAssignStats?.data.totals.totalRevenue ?? 0;
-  const salesReportRevenue = salesReportKpis?.data.totals.totalPayment ?? 0;
+  const salesReportRevenue = salesReportKpis?.data.totals.revenue ?? 0;
   const challanRevenue = b2b?.data.totalPayableValue ?? 0;
 
   // Vehicle revenue has three sources: stock assigned from CSV uploads (plus
