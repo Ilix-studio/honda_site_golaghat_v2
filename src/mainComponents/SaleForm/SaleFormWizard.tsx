@@ -13,12 +13,15 @@ import {
   useGetSaleFormQuery,
   useSubmitSaleFormMutation,
   useUpdateSaleFormMutation,
+  useLazyGetStockLookupQuery,
 } from "@/redux-store/services/saleFormApi";
 import {
   ACCESSORY_KEYS,
   ACCESSORY_LABELS,
   accessoryLines,
   accessoryTotal,
+  calculatedTotal,
+  saleTotal,
   formatRupees,
   emptySaleForm,
   saleFormBasePath,
@@ -41,11 +44,12 @@ import {
 } from "@/lib/saleFormFormat";
 import { CheckField, SelectField, TextField } from "./formFields";
 import OptionField from "./OptionField";
+import MembershipPicker from "./MembershipPicker";
 import { fireConfetti } from "@/lib/fireConfetti";
 
 const STEPS = [
   { title: "Customer", hint: "Application and customer details" },
-  { title: "Vehicle", hint: "Model, colour and numbers" },
+  { title: "Vehicle", hint: "Frame and engine no. first — the bike is filled in from stock" },
   { title: "Cover", hint: "Insurance, registration and membership" },
   { title: "Accessories", hint: "Fitted with the vehicle" },
   { title: "Payment", hint: "Finance, nominee and verification" },
@@ -93,6 +97,7 @@ const formatErrors = (f: SaleFormData, savedDate?: string): Record<string, strin
     e.ex_showroom_price = "Up to 7 digits, numbers only";
   if (f.extra_accessories.some((a) => a.price && !a.name.trim()))
     e.extra_accessories = "Name the accessory that has a price";
+  if (f.vehicle.cc && !/^\d{2,4}$/.test(f.vehicle.cc)) e.cc = "Engine CC must be 2 to 4 digits";
   if (f.vehicle.frame_no && !FRAME_RX.test(f.vehicle.frame_no))
     e.frame_no = `Frame no. must be ${FRAME_LEN} letters/digits (no I, O or Q) — ${f.vehicle.frame_no.length}/${FRAME_LEN}`;
   if (f.vehicle.engine_no && !ENGINE_RX.test(f.vehicle.engine_no))
@@ -152,6 +157,9 @@ const SaleFormWizard = () => {
   const [form, setForm] = useState<SaleFormData>(() => (draft ? hydrate(draft.form) : emptySaleForm()));
   const [step, setStep] = useState(() => Math.min(Math.max(draft?.step ?? 0, 0), STEPS.length - 1));
   const [formId, setFormId] = useState<string | undefined>(id ?? draft?.formId);
+  // While Sales is typing in the Total price box it shows exactly what they typed (even empty);
+  // an empty box only falls back to the calculated total once they leave it.
+  const [totalFocused, setTotalFocused] = useState(false);
   const finished = useRef(false);
   const [loadedFor, setLoadedFor] = useState<string | undefined>();
 
@@ -203,6 +211,64 @@ const SaleFormWizard = () => {
 
   const set = <S extends keyof SaleFormData>(section: S, patch: Partial<SaleFormData[S]>) =>
     setForm((f) => ({ ...f, [section]: { ...f[section], ...patch } }));
+
+  // Autofill from dealer stock once a complete frame/engine no. is typed.
+  const [lookupStock] = useLazyGetStockLookupQuery();
+  const [stockHint, setStockHint] = useState<{ ok: boolean; text: string } | null>(null);
+  const frameKey = FRAME_RX.test(form.vehicle.frame_no) ? form.vehicle.frame_no : "";
+  const engineKey = ENGINE_RX.test(form.vehicle.engine_no) ? form.vehicle.engine_no : "";
+  useEffect(() => {
+    if (!frameKey && !engineKey) {
+      setStockHint(null);
+      return;
+    }
+    let stale = false;
+    const t = setTimeout(async () => {
+      try {
+        const res = await lookupStock({ frame: frameKey, engine: engineKey }, true).unwrap();
+        if (stale) return;
+        const r = res.data;
+        if (!r.found) {
+          setStockHint({ ok: false, text: "Not found in stock — enter the vehicle details manually" });
+          return;
+        }
+        // Stock is the source of truth for a matched bike: fill what it knows
+        // (overwriting an earlier bike's values), leave what it doesn't.
+        const up = (v: string) => v.toUpperCase();
+        setForm((f) => ({
+          ...f,
+          vehicle: {
+            ...f.vehicle,
+            // Never rewrite a number Sales is typing (a half-deleted frame no. would
+            // otherwise be refilled from the engine match) — only fill an empty one.
+            frame_no: f.vehicle.frame_no || r.frameNo,
+            engine_no: f.vehicle.engine_no || r.engineNo,
+            model: r.model ? up(r.model) : f.vehicle.model,
+            type: r.type ? up(r.type) : f.vehicle.type,
+            colour: r.colour ? up(r.colour) : f.vehicle.colour,
+            ex_showroom_price: r.price || f.vehicle.ex_showroom_price,
+            cc: r.cc || f.vehicle.cc,
+          },
+        }));
+        setStockHint(
+          r.otherBranch
+            ? { ok: false, text: "This bike is in another branch's stock" }
+            : r.status !== "Available" && r.status !== "Reserved"
+              ? { ok: false, text: `This bike is already marked ${r.status} in stock` }
+              : {
+                  ok: true,
+                  text: `Matched in stock — filled in ${[r.model, r.type, r.colour].filter(Boolean).join(", ")}${r.price ? ` · ₹${Number(r.price).toLocaleString("en-IN")}` : ""}. You can still edit them.`,
+                },
+        );
+      } catch {
+        /* lookup is a convenience — never block the form */
+      }
+    }, 400);
+    return () => {
+      stale = true;
+      clearTimeout(t);
+    };
+  }, [frameKey, engineKey, lookupStock]);
 
   const locked = data?.data && !["DRAFT", "RETURNED"].includes(data.data.status) && role === "Sales";
 
@@ -307,12 +373,45 @@ const SaleFormWizard = () => {
       </ol>
 
       <Card className='rounded-2xl shadow-sm'>
-        <CardHeader>
-          <CardTitle>{STEPS[step].title}</CardTitle>
-          <CardDescription>
-            {STEPS[step].hint}
-            {step < 5 && " — every field is optional until you submit."}
-          </CardDescription>
+        <CardHeader className='flex flex-row items-start justify-between gap-4'>
+          <div className='space-y-1.5'>
+            <CardTitle>{STEPS[step].title}</CardTitle>
+            <CardDescription>
+              {STEPS[step].hint}
+              {step < 5 && " — every field is optional until you submit."}
+            </CardDescription>
+          </div>
+          <div className='shrink-0 text-right'>
+            <p className='text-xs text-gray-500'>Total price</p>
+            <div className='flex items-center justify-end gap-1'>
+              <span className='text-sm text-gray-500'>₹</span>
+              <input
+                inputMode='numeric'
+                aria-label='Total price'
+                className='w-28 rounded-md border border-gray-200 px-2 py-1 text-right text-base font-semibold tabular-nums'
+                value={totalFocused ? form.finance.total_price : form.finance.total_price || String(calculatedTotal(form))}
+                onFocus={(e) => {
+                  setTotalFocused(true);
+                  if (!form.finance.total_price) set("finance", { total_price: String(calculatedTotal(form)) });
+                  e.target.select();
+                }}
+                onBlur={() => {
+                  setTotalFocused(false);
+                  if (Number(form.finance.total_price) === calculatedTotal(form)) set("finance", { total_price: "" });
+                }}
+                onChange={(e) => set("finance", { total_price: onlyDigits(e.target.value, 8) })}
+              />
+            </div>
+            <p className='text-[11px] text-gray-500'>
+              {form.finance.total_price && Number(form.finance.total_price) !== calculatedTotal(form) ? (
+                <button type='button' className='underline' onClick={() => set("finance", { total_price: "" })}>
+                  Edited · reset to {formatRupees(calculatedTotal(form))}
+                </button>
+              ) : (
+                "Ex-showroom + plans + accessories"
+              )}
+            </p>
+          </div>
         </CardHeader>
         <CardContent className='space-y-5'>
           {step === 0 && (
@@ -395,19 +494,6 @@ const SaleFormWizard = () => {
 
           {step === 1 && (
             <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-              <OptionField label='Model' field='model' uppercase options={options} canRemove={canRemoveOptions} value={vehicle.model} onChange={(v) => set("vehicle", { model: v })} />
-              <OptionField label='Type' field='type' uppercase options={options} canRemove={canRemoveOptions} value={vehicle.type} onChange={(v) => set("vehicle", { type: v })} />
-              <OptionField label='Colour' field='colour' uppercase options={options} canRemove={canRemoveOptions} value={vehicle.colour} onChange={(v) => set("vehicle", { colour: v })} />
-              <TextField
-                label='Price (ex-showroom)'
-                inputMode='numeric'
-                value={vehicle.ex_showroom_price}
-                error={errors.ex_showroom_price}
-                onChange={(v) => set("vehicle", { ex_showroom_price: onlyDigits(v, PRICE_MAX_DIGITS) })}
-              />
-              <TextField label='Key no.' uppercase value={vehicle.key_no} onChange={(v) => set("vehicle", { key_no: v })} />
-              <TextField label='Battery no.' uppercase value={vehicle.battery_no} onChange={(v) => set("vehicle", { battery_no: v })} />
-              <TextField label='Booklet no.' uppercase value={vehicle.booklet_no} onChange={(v) => set("vehicle", { booklet_no: v })} />
               <TextField
                 label='Frame no.'
                 uppercase
@@ -425,6 +511,32 @@ const SaleFormWizard = () => {
                 value={vehicle.engine_no}
                 error={errors.engine_no}
                 onChange={(v) => set("vehicle", { engine_no: onlyAlnumUpper(v, ENGINE_MAX) })}
+              />
+              {stockHint && (
+                <p className={`sm:col-span-2 text-sm ${stockHint.ok ? "text-green-600" : "text-amber-600"}`}>
+                  {stockHint.text}
+                </p>
+              )}
+              <OptionField label='Model' field='model' uppercase options={options} canRemove={canRemoveOptions} value={vehicle.model} onChange={(v) => set("vehicle", { model: v })} />
+              <OptionField label='Type' field='type' uppercase options={options} canRemove={canRemoveOptions} value={vehicle.type} onChange={(v) => set("vehicle", { type: v })} />
+              <OptionField label='Colour' field='colour' uppercase options={options} canRemove={canRemoveOptions} value={vehicle.colour} onChange={(v) => set("vehicle", { colour: v })} />
+              <TextField
+                label='Price (ex-showroom)'
+                inputMode='numeric'
+                value={vehicle.ex_showroom_price}
+                error={errors.ex_showroom_price}
+                onChange={(v) => set("vehicle", { ex_showroom_price: onlyDigits(v, PRICE_MAX_DIGITS) })}
+              />
+              <TextField label='Key no.' uppercase value={vehicle.key_no} onChange={(v) => set("vehicle", { key_no: v })} />
+              <TextField label='Battery no.' uppercase value={vehicle.battery_no} onChange={(v) => set("vehicle", { battery_no: v })} />
+              <TextField label='Booklet no.' uppercase value={vehicle.booklet_no} onChange={(v) => set("vehicle", { booklet_no: v })} />
+              <TextField
+                label='Engine CC'
+                inputMode='numeric'
+                placeholder='e.g. 125'
+                value={vehicle.cc}
+                error={errors.cc}
+                onChange={(v) => set("vehicle", { cc: onlyDigits(v, 4) })}
               />
             </div>
           )}
@@ -448,12 +560,12 @@ const SaleFormWizard = () => {
               </section>
               <section className='space-y-2'>
                 <h3 className='text-sm font-semibold'>Warranty and membership</h3>
-                <div className='grid grid-cols-2 sm:grid-cols-4 gap-2'>
-                  <CheckField label='EW' checked={form.membership.ew} onChange={(v) => set("membership", { ew: v })} />
-                  <CheckField label='AMC' checked={form.membership.amc} onChange={(v) => set("membership", { amc: v })} />
-                  <CheckField label='Joy Club' checked={form.membership.joy_club} onChange={(v) => set("membership", { joy_club: v })} />
-                  <CheckField label='RSA' checked={form.membership.rsa} onChange={(v) => set("membership", { rsa: v })} />
-                </div>
+                <MembershipPicker
+                  membership={form.membership}
+                  plans={form.vas_plans}
+                  cc={form.vehicle.cc}
+                  onChange={(membership, vas_plans) => setForm((f) => ({ ...f, membership, vas_plans }))}
+                />
               </section>
             </>
           )}
@@ -565,9 +677,10 @@ const SaleFormWizard = () => {
               <section className='space-y-3'>
                 <h3 className='text-sm font-semibold'>Finance and payment</h3>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                  <SelectField label='Finance / Cash' value={form.finance.finance_or_cash} options={["Finance", "Cash"]} onChange={(v) => set("finance", { finance_or_cash: v })} />
-                  <OptionField label='Financer name' field='financer_name' uppercase options={options} canRemove={canRemoveOptions} value={form.finance.financer_name} onChange={(v) => set("finance", { financer_name: v })} />
-                  <TextField label='M.O.P' uppercase value={form.finance.mop} onChange={(v) => set("finance", { mop: v })} />
+                  <SelectField label='Finance / Cash' value={form.finance.finance_or_cash} options={["Finance", "Cash"]} onChange={(v) => set("finance", v === "Cash" ? { finance_or_cash: v, financer_name: "" } : { finance_or_cash: v })} />
+                  {form.finance.finance_or_cash !== "Cash" && (
+                    <OptionField label='Financer name' field='financer_name' uppercase options={options} canRemove={canRemoveOptions} value={form.finance.financer_name} onChange={(v) => set("finance", { financer_name: v })} />
+                  )}
                   <TextField label='Mode of payment' uppercase value={form.finance.mode_of_payment} onChange={(v) => set("finance", { mode_of_payment: v })} />
                 </div>
               </section>
@@ -603,7 +716,8 @@ const SaleFormWizard = () => {
                 <Row k='Engine no.' v={formatEngine(vehicle.engine_no)} />
                 <Row k='Ex-showroom' v={vehicle.ex_showroom_price ? `₹${vehicle.ex_showroom_price}` : ""} />
                 <Row k='Finance / Cash' v={form.finance.finance_or_cash} />
-                <Row k='Financer' v={form.finance.financer_name} />
+                {form.finance.finance_or_cash !== "Cash" && <Row k='Financer' v={form.finance.financer_name} />}
+                <Row k='Total price' v={formatRupees(saleTotal(form))} />
                 <Row
                   k='Accessories'
                   v={accessoryLines(form)

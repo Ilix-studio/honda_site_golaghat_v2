@@ -27,7 +27,6 @@ const BikePriceManager = lazy(
 
 const VASForm = lazy(() => import("@/mainComponents/VASsystem/VASForm"));
 const EditVas = lazy(() => import("@/mainComponents/VASsystem/EditVas"));
-const SelectVas = lazy(() => import("@/mainComponents/VASsystem/SelectVas"));
 
 const StockConceptForm = lazy(
   () => import("@/mainComponents/CSVsystem/StockConceptForm"),
@@ -123,7 +122,6 @@ export const branchManagerRoutes = [
   { path: "/manager/customers/signup", component: CustomerSignUp },
   // Handling Vas
   { path: "/manager/vas", component: BranchVASManagement },
-  { path: "/manager/vas/select", component: SelectVas },
   { path: "/manager/edit/vas/:id", component: EditVas },
   { path: "/manager/forms/vas", component: VASForm },
   { path: "/manager/view/vas", component: ViewVAS },

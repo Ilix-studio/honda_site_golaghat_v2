@@ -1,4 +1,6 @@
+import type { SaleFormData } from "@/types/saleForm.types";
 import { formatEngine, formatFrame, formatPhone } from "@/lib/saleFormFormat";
+import MembershipEditor from "./MembershipEditor";
 import CustomerSignature from "./CustomerSignature";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -34,6 +36,7 @@ import {
   accessoryLines,
   accessoryTotal,
   DELETED_RETENTION_DAYS,
+  saleTotal,
   formatRupees,
   saleFormBasePath,
   STOCK_OUTCOME_LABEL,
@@ -43,6 +46,13 @@ import { fireConfetti } from "@/lib/fireConfetti";
 
 const errMsg = (e: unknown, fallback: string) =>
   (e as { data?: { message?: string } })?.data?.message || fallback;
+
+/** "Yes" or, once a plan was picked, its name, term and price. */
+const planText = (f: SaleFormData, key: "ew" | "amc" | "joy_club" | "rsa") => {
+  if (!f.membership[key]) return false;
+  const p = f.vas_plans?.find((x) => x.key === key);
+  return p ? `${p.name} · ${p.years} yr · ₹${p.price.toLocaleString("en-IN")}` : true;
+};
 
 const Field = ({ k, v }: { k: string; v?: string | boolean }) => (
   <div>
@@ -103,6 +113,7 @@ const SaleFormDetail = () => {
   const deleteRequested = !isDeleted && f.deleteRequest?.status === "REQUESTED";
   const editable =
     (role === "Sales" && ["DRAFT", "RETURNED"].includes(f.status)) || role === "Branch-Admin";
+  const canEditMembership = !isDeleted && ["Sales", "Finance", "Branch-Admin"].includes(role ?? "");
   const canSubmit = role === "Sales" || role === "Branch-Admin";
 
   const run = async (fn: () => Promise<unknown>, ok: string, after?: () => void) => {
@@ -354,6 +365,7 @@ const SaleFormDetail = () => {
         <Field k='Type' v={f.vehicle.type} />
         <Field k='Colour' v={f.vehicle.colour} />
         <Field k='Ex-showroom price' v={f.vehicle.ex_showroom_price && `₹${f.vehicle.ex_showroom_price}`} />
+        <Field k='Engine CC' v={f.vehicle.cc} />
         <Field k='Key no.' v={f.vehicle.key_no} />
         <Field k='Battery no.' v={f.vehicle.battery_no} />
         <Field k='Booklet no.' v={f.vehicle.booklet_no} />
@@ -361,16 +373,29 @@ const SaleFormDetail = () => {
         <Field k='Engine no.' v={formatEngine(f.vehicle.engine_no)} />
       </Section>
 
+      {canEditMembership && (
+        <Section title='Edit warranty and membership'>
+          <div className='col-span-full'>
+            {/* key: re-seed the editor once a saved change comes back */}
+            <MembershipEditor
+              key={JSON.stringify([f.membership, f.vas_plans])}
+              id={f._id}
+              form={f}
+            />
+          </div>
+        </Section>
+      )}
+
       <Section title='Insurance, registration & membership'>
         <Field k='Insurance 1+5 yr' v={f.insurance.insurance_1_plus_5_year} />
         <Field k='Insurance 5 yr' v={f.insurance.insurance_5_year} />
         <Field k='Registration' v={f.registration.registration} />
         <Field k='Reg. no.' v={f.registration.registration_no} />
         <Field k='A. no.' v={f.registration.application_no} />
-        <Field k='EW' v={f.membership.ew} />
-        <Field k='AMC' v={f.membership.amc} />
-        <Field k='Joy Club' v={f.membership.joy_club} />
-        <Field k='RSA' v={f.membership.rsa} />
+        <Field k='EW' v={planText(f, 'ew')} />
+        <Field k='AMC' v={planText(f, 'amc')} />
+        <Field k='Joy Club' v={planText(f, 'joy_club')} />
+        <Field k='RSA' v={planText(f, 'rsa')} />
       </Section>
 
       <Section title='Accessories'>
@@ -393,8 +418,8 @@ const SaleFormDetail = () => {
 
       <Section title='Payment, nominee & verification'>
         <Field k='Finance / Cash' v={f.finance.finance_or_cash} />
-        <Field k='Financer' v={f.finance.financer_name} />
-        <Field k='M.O.P' v={f.finance.mop} />
+        {f.finance.finance_or_cash !== "Cash" && <Field k='Financer' v={f.finance.financer_name} />}
+        <Field k='Total price' v={formatRupees(saleTotal(f))} />
         <Field k='Mode of payment' v={f.finance.mode_of_payment} />
         <Field k='Nominee' v={f.nominee.name} />
         <Field k='Nominee relation' v={f.nominee.relation} />

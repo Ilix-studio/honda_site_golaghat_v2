@@ -44,7 +44,6 @@ const PAGE_TITLES: Record<string, string> = {
     "View Uploads | Tsangpool Honda",
   "/manager/get/all-stock": "View Stock | Tsangpool Honda",
   "/manager/get/csv": "CSV Files | Tsangpool Honda",
-  "/manager/vas/select": "VAS Manager | Tsangpool Honda",
   "/manager/stockC/select": "Stock Manager | Tsangpool Honda",
   "/manager/view/vas": "View VAS | Tsangpool Honda",
 };

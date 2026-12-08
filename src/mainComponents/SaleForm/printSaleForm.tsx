@@ -7,6 +7,7 @@ import {
   ACCESSORY_KEYS,
   ACCESSORY_LABELS,
   accessoryTotal,
+  saleTotal,
   formatRupees,
   type SaleForm,
 } from "@/types/saleForm.types";
@@ -274,11 +275,13 @@ const PaperForm = ({ f }: { f: SaleForm }) => {
               </div>
             )}
           </div>
+          {f.finance.finance_or_cash !== "Cash" && (
+            <div className='fld'>
+              Financer name<span className='v'>{f.finance.financer_name}</span>
+            </div>
+          )}
           <div className='fld'>
-            Financer name<span className='v'>{f.finance.financer_name}</span>
-          </div>
-          <div className='fld'>
-            M.O.P<span className='v'>{f.finance.mop}</span>
+            Total price<span className='v'>{formatRupees(saleTotal(f))}</span>
           </div>
           <div className='fld'>
             REG. NO<span className='v'>{f.registration.registration_no}</span>

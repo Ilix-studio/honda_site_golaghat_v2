@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/formatters";
 import { useGetAllVASQuery } from "@/redux-store/services/BikeSystemApi2/VASApi";
-import { Edit, RefreshCcw } from "lucide-react";
+import { Edit, Plus, RefreshCcw } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -80,9 +80,14 @@ const ViewVAS = () => {
           <h2 className='text-2xl font-bold text-gray-900'>
             Value Added Services
           </h2>
-          <Button onClick={() => refetch()}>
-            <RefreshCcw className='w-4 h-4' /> Refresh
-          </Button>
+          <div className='flex items-center gap-2'>
+            <Button variant='outline' onClick={() => refetch()}>
+              <RefreshCcw className='w-4 h-4' /> Refresh
+            </Button>
+            <Button onClick={() => navigate("/manager/forms/vas")}>
+              <Plus className='w-4 h-4' /> Add VAS
+            </Button>
+          </div>
         </div>
 
         {/* Filters */}

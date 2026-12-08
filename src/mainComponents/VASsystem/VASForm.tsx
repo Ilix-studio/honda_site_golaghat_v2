@@ -4,6 +4,7 @@ import {
 } from "@/redux-store/services/BikeSystemApi2/VASApi";
 import { useGetBranchesQuery } from "@/redux-store/services/branchApi";
 import React, { useState } from "react";
+import VasSaleFormFields from "./VasSaleFormFields";
 
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -224,6 +225,11 @@ const VASForm: React.FC = () => {
                 </div>
               </div>
             </section>
+
+            <VasSaleFormFields
+              value={formData}
+              onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+            />
 
             {/* Benefits */}
             <section>

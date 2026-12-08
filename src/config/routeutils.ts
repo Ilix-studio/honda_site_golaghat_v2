@@ -46,7 +46,6 @@ export const ROUTES = {
         "/manager/forms/stock-concept-csv/view-uploads",
     },
     SELECT: {
-      VAS: "/manager/vas/select",
       STOCK: "/manager/stockC/select",
     },
     GET: {

@@ -64,7 +64,7 @@ const NAV: NavSection[] = [
       {
         label: "Value-Added Services",
         children: [
-          { label: "Add VAS", href: "/manager/vas/select" },
+          { label: "Add VAS", href: "/manager/forms/vas" },
           { label: "View VAS", href: "/manager/view/vas" },
         ],
       },

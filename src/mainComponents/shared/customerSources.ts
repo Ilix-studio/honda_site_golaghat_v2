@@ -3,6 +3,7 @@ import {
   Handshake,
   FileSpreadsheet,
   Wrench,
+  ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -64,6 +65,14 @@ export const CUSTOMER_SOURCE_META: Record<
     icon: Wrench,
     className: "bg-emerald-50 text-emerald-700 border-emerald-200",
     hint: "Appears on an imported service invoice.",
+  },
+  "sales-finance": {
+    label: "Sales + Finance",
+    short: "Sale form",
+    countLabel: "sale form",
+    icon: ClipboardCheck,
+    className: "bg-rose-50 text-rose-700 border-rose-200",
+    hint: "Registered when Finance approved a Sale Form filled in by Sales.",
   },
 };
 

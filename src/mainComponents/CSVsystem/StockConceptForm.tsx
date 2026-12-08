@@ -5,6 +5,15 @@ import Confetti from "react-confetti";
 import { toast } from "react-hot-toast";
 import { useCreateStockItemMutation } from "@/redux-store/services/BikeSystemApi2/StockConceptApi";
 import { useGetBranchesQuery } from "@/redux-store/services/branchApi";
+import {
+  ENGINE_MAX,
+  ENGINE_RX,
+  FRAME_LEN,
+  FRAME_RX,
+  formatEngine,
+  formatFrame,
+  onlyAlnumUpper,
+} from "@/lib/saleFormFormat";
 
 interface StockConceptFormData {
   modelName: string;
@@ -56,6 +65,20 @@ export default function StockConceptForm() {
     [],
   );
 
+  const frameError =
+    formData.chassisNumber && !FRAME_RX.test(formData.chassisNumber)
+      ? `Chassis no. must be ${FRAME_LEN} letters/digits (no I, O or Q) — ${formData.chassisNumber.length}/${FRAME_LEN}`
+      : "";
+  const engineError =
+    formData.engineNumber && !ENGINE_RX.test(formData.engineNumber)
+      ? `Engine no. must be 13 or 15 letters/digits — ${formData.engineNumber.length} entered`
+      : "";
+
+  const handleNumberChange =
+    (name: "engineNumber" | "chassisNumber", max: number) =>
+    (e: React.ChangeEvent<HTMLInputElement>) =>
+      setFormData((prev) => ({ ...prev, [name]: onlyAlnumUpper(e.target.value, max) }));
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
@@ -69,6 +92,10 @@ export default function StockConceptForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (frameError || engineError) {
+      toast.error(frameError || engineError);
+      return;
+    }
     try {
       const payload = {
         ...formData,
@@ -156,11 +183,14 @@ export default function StockConceptForm() {
                 type='text'
                 id='engineNumber'
                 name='engineNumber'
-                value={formData.engineNumber}
-                onChange={handleChange}
+                value={formatEngine(formData.engineNumber)}
+                onChange={handleNumberChange("engineNumber", ENGINE_MAX)}
                 required
+                autoComplete='off'
+                aria-invalid={!!engineError}
                 className='w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 uppercase'
               />
+              {engineError && <p className='mt-1 text-xs text-red-600'>{engineError}</p>}
             </div>
 
             <div>
@@ -174,11 +204,14 @@ export default function StockConceptForm() {
                 type='text'
                 id='chassisNumber'
                 name='chassisNumber'
-                value={formData.chassisNumber}
-                onChange={handleChange}
+                value={formatFrame(formData.chassisNumber)}
+                onChange={handleNumberChange("chassisNumber", FRAME_LEN)}
                 required
+                autoComplete='off'
+                aria-invalid={!!frameError}
                 className='w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 uppercase'
               />
+              {frameError && <p className='mt-1 text-xs text-red-600'>{frameError}</p>}
             </div>
 
             <div>

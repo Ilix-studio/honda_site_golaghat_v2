@@ -29,6 +29,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import toast from "react-hot-toast";
+import { format } from "date-fns";
+import { Calendar as DayPicker } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 import { useGetCSVStocksQuery } from "@/redux-store/services/BikeSystemApi3/csvStockApi";
 import {
@@ -64,6 +67,7 @@ const GetCSVFiles = ({ folderDate, batchId }: GetCSVFilesProps) => {
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBatch, setSelectedBatch] = useState<string>("all");
+  const [pickedDate, setPickedDate] = useState<Date | undefined>(undefined);
 
   const { data, isLoading, error, refetch } = useGetCSVStocksQuery({
     ...filters,
@@ -92,9 +96,20 @@ const GetCSVFiles = ({ folderDate, batchId }: GetCSVFilesProps) => {
     [stocks, folderDate]
   );
 
+  // Narrow to the picked import day (local calendar day)
+  const dateFilteredStocks = useMemo(
+    () =>
+      pickedDate
+        ? folderFilteredStocks.filter(
+            (s) => format(new Date(s.csvImportDate), "yyyy-MM-dd") === format(pickedDate, "yyyy-MM-dd"),
+          )
+        : folderFilteredStocks,
+    [folderFilteredStocks, pickedDate],
+  );
+
   // Group stocks by batch
   const batchGroups: BatchGroup[] = useMemo(() => {
-    const grouped = folderFilteredStocks.reduce(
+    const grouped = dateFilteredStocks.reduce(
       (acc, stock) => {
         const batchId = stock.csvImportBatch;
         if (!acc[batchId]) {
@@ -114,17 +129,17 @@ const GetCSVFiles = ({ folderDate, batchId }: GetCSVFilesProps) => {
       (a, b) =>
         new Date(b.importTime).getTime() - new Date(a.importTime).getTime()
     );
-  }, [folderFilteredStocks]);
+  }, [dateFilteredStocks]);
 
   // Filter stocks based on selected batch
   const batchFilteredStocks = useMemo(
     () =>
       selectedBatch === "all"
-        ? folderFilteredStocks
-        : folderFilteredStocks.filter(
+        ? dateFilteredStocks
+        : dateFilteredStocks.filter(
             (stock) => stock.csvImportBatch === selectedBatch
           ),
-    [folderFilteredStocks, selectedBatch]
+    [dateFilteredStocks, selectedBatch]
   );
 
   const handleFilterChange = (
@@ -206,15 +221,33 @@ const GetCSVFiles = ({ folderDate, batchId }: GetCSVFilesProps) => {
                 <FileSpreadsheet className='h-5 w-5 shrink-0' />
                 CSV Stock Imports
               </CardTitle>
-              <Button
-                variant='outline'
-                size='sm'
-                onClick={() => refetch()}
-                className='w-fit'
-              >
-                <RefreshCw className='h-4 w-4 mr-2' />
-                Refresh
-              </Button>
+              <div className='flex items-center gap-2'>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant='outline' size='sm'>
+                      <Calendar className='h-4 w-4 mr-2' />
+                      {pickedDate ? format(pickedDate, "dd MMM yyyy") : "Pick date"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className='w-auto p-0' align='end'>
+                    <DayPicker mode='single' selected={pickedDate} onSelect={setPickedDate} />
+                  </PopoverContent>
+                </Popover>
+                {pickedDate && (
+                  <Button variant='ghost' size='sm' onClick={() => setPickedDate(undefined)}>
+                    Clear
+                  </Button>
+                )}
+                <Button
+                  variant='outline'
+                  size='sm'
+                  onClick={() => refetch()}
+                  className='w-fit'
+                >
+                  <RefreshCw className='h-4 w-4 mr-2' />
+                  Refresh
+                </Button>
+              </div>
             </div>
           </CardHeader>
         )}
@@ -228,7 +261,7 @@ const GetCSVFiles = ({ folderDate, batchId }: GetCSVFilesProps) => {
                   <FileSpreadsheet className='h-3 w-3' />
                   All Batches
                   <Badge variant='secondary' className='ml-1'>
-                    {folderFilteredStocks.length}
+                    {dateFilteredStocks.length}
                   </Badge>
                 </TabsTrigger>
                 {batchGroups.map((batch, index) => (
@@ -365,9 +398,7 @@ const GetCSVFiles = ({ folderDate, batchId }: GetCSVFilesProps) => {
                       <TableHead className='min-w-[150px]'>Color</TableHead>
                       <TableHead className='min-w-[100px]'>Status</TableHead>
                       <TableHead className='min-w-[120px]'>Location</TableHead>
-                      <TableHead className='min-w-[120px]'>
-                        Import Date
-                      </TableHead>
+                      <TableHead className='min-w-[120px] text-right'>Price</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -385,11 +416,8 @@ const GetCSVFiles = ({ folderDate, batchId }: GetCSVFilesProps) => {
                           {getStatusBadge(stock.stockStatus.status)}
                         </TableCell>
                         <TableCell>{stock.stockStatus.location}</TableCell>
-                        <TableCell className='text-sm'>
-                          <div className='flex items-center gap-1'>
-                            <Calendar className='h-3 w-3' />
-                            {formatDate(stock.csvImportDate)}
-                          </div>
+                        <TableCell className='text-right text-sm tabular-nums'>
+                          {stock.costPrice ? `₹${stock.costPrice.toLocaleString("en-IN")}` : "—"}
                         </TableCell>
                       </TableRow>
                     ))}
