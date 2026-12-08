@@ -1,3 +1,4 @@
+import UploadBorder from "@/mainComponents/shared/UploadBorder";
 import { useRef, useState } from "react";
 import { ReceiptText, Download, UploadCloud, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -239,7 +240,8 @@ export default function SalesReportUploadForm({
           />
 
           <div className='flex justify-end mt-4'>
-            <Button type='submit' disabled={!file || isUploading}>
+            <UploadBorder active={!!file && !isUploading}>
+<Button type='submit' disabled={!file || isUploading}>
               {isUploading ? (
                 <>
                   <Loader2 className='h-4 w-4 mr-2 animate-spin' /> Uploading...
@@ -248,6 +250,7 @@ export default function SalesReportUploadForm({
                 "Upload report"
               )}
             </Button>
+</UploadBorder>
           </div>
         </form>
         </>

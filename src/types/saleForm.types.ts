@@ -4,6 +4,16 @@ export type SaleFormStatus =
   | "RETURNED"
   | "FINANCE_APPROVED";
 
+export type MembershipKey = "ew" | "amc" | "joy_club" | "rsa";
+
+export interface VasPlanChoice {
+  key: MembershipKey;
+  vasId: string;
+  name: string;
+  years: number;
+  price: number;
+}
+
 export interface SaleFormData {
   application: { application_no: string; date: string };
   customer: {
@@ -27,6 +37,8 @@ export interface SaleFormData {
     battery_no: string;
     booklet_no: string;
     ex_showroom_price: string;
+    /** Engine capacity in cc — decides which warranty / AMC plans apply. */
+    cc: string;
     frame_no: string;
     engine_no: string;
   };
@@ -42,9 +54,12 @@ export interface SaleFormData {
   accessory_prices: Record<(typeof ACCESSORY_KEYS)[number], string>;
   /** Accessories that aren't on the checklist. */
   extra_accessories: { name: string; price: string }[];
+  /** The plan chosen for each ticked membership box (name and price as stored by the server). */
+  vas_plans: VasPlanChoice[];
   finance: {
     financer_name: string;
-    mop: string;
+    /** Typed-in total; empty = use the calculated one (see saleTotal). */
+    total_price: string;
     finance_or_cash: string;
     mode_of_payment: string;
   };
@@ -113,6 +128,7 @@ export const emptySaleForm = (): SaleFormData => ({
     battery_no: "",
     booklet_no: "",
     ex_showroom_price: "",
+    cc: "",
     frame_no: "",
     engine_no: "",
   },
@@ -122,7 +138,8 @@ export const emptySaleForm = (): SaleFormData => ({
   accessories: Object.fromEntries(ACCESSORY_KEYS.map((k) => [k, false])) as SaleFormData["accessories"],
   accessory_prices: Object.fromEntries(ACCESSORY_KEYS.map((k) => [k, ""])) as SaleFormData["accessory_prices"],
   extra_accessories: [],
-  finance: { financer_name: "", mop: "", finance_or_cash: "", mode_of_payment: "" },
+  vas_plans: [],
+  finance: { financer_name: "", total_price: "", finance_or_cash: "", mode_of_payment: "" },
   nominee: { name: "", relation: "" },
   verification: {
     pdi: "",
@@ -227,3 +244,14 @@ export const accessoryTotal = (lines: { price: string }[]): number =>
   lines.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
 
 export const formatRupees = (n: number): string => `₹${n.toLocaleString("en-IN")}`;
+
+/** Ex-showroom price + the plan of each ticked warranty / membership box +
+ *  priced accessories. */
+export const calculatedTotal = (f: SaleFormData): number =>
+  (Number(f.vehicle.ex_showroom_price) || 0) +
+  (f.vas_plans ?? []).filter((p) => f.membership?.[p.key]).reduce((sum, p) => sum + (p.price || 0), 0) +
+  accessoryTotal(accessoryLines(f));
+
+/** What the form is worth: Sales' own figure when they typed one, else the calculated one. */
+export const saleTotal = (f: SaleFormData): number =>
+  f.finance?.total_price ? Number(f.finance.total_price) || 0 : calculatedTotal(f);

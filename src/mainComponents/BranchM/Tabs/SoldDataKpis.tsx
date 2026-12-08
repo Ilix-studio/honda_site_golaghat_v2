@@ -34,6 +34,7 @@ import {
   YearSelect,
 } from "@/mainComponents/DataImport/SalesKpiCharts";
 import {
+  dealerRevenue,
   useGetAllSalesReportsQuery,
   useGetSalesReportKpisQuery,
 } from "@/redux-store/services/salesReportApi";
@@ -41,12 +42,12 @@ import { useAppSelector } from "@/hooks/redux";
 import { selectAuth } from "@/redux-store/slices/authSlice";
 
 /**
- * Both charts plot the same measure — payment taken — so they share one colour.
+ * Both charts plot the same measure — ex-showroom revenue — so they share one colour.
  * --chart-1 is the app's revenue hue (CounterSaleKpiCharts, PartsKpiCharts,
  * CPOTC all use it), which keeps the same quantity reading the same everywhere.
  */
 const paymentConfig: ChartConfig = {
-  totalPayment: { label: "Payment", color: "var(--chart-1)" },
+  revenue: { label: "Revenue", color: "var(--chart-1)" },
 };
 
 /** Rows the importer could not match to stock are worth surfacing, not hiding. */
@@ -120,7 +121,7 @@ const SoldDataKpis = () => {
     rows.forEach((r) =>
       totalsByType.set(
         r.purchaseType,
-        (totalsByType.get(r.purchaseType) ?? 0) + r.totalPayment,
+        (totalsByType.get(r.purchaseType) ?? 0) + r.revenue,
       ),
     );
     // Highest-paying type first so it sits at the base of the stack.
@@ -151,7 +152,7 @@ const SoldDataKpis = () => {
       const row =
         byDate.get(r.date) ??
         Object.fromEntries([["date", r.date], ...keys.map((k) => [k, 0])]);
-      row[key] = r.totalPayment;
+      row[key] = r.revenue;
       byDate.set(r.date, row);
     });
 
@@ -174,10 +175,10 @@ const SoldDataKpis = () => {
 
   const averageSale = useMemo(() => {
     if (!totals || totals.totalRecords === 0) return 0;
-    return totals.totalPayment / totals.totalRecords;
+    return totals.revenue / totals.totalRecords;
   }, [totals]);
 
-  const hasMonthlyData = monthly.some((m) => m.count > 0 || m.totalPayment > 0);
+  const hasMonthlyData = monthly.some((m) => m.count > 0 || m.revenue > 0);
 
   const yearControl = (
     <div className='flex items-center justify-between flex-wrap gap-3'>
@@ -236,8 +237,8 @@ const SoldDataKpis = () => {
         />
         <MetricTile
           index={1}
-          label='Total Payment'
-          value={inr(totals?.totalPayment ?? 0)}
+          label='Revenue (Ex-showroom)'
+          value={inr(totals?.revenue ?? 0)}
           bg='bg-emerald-50'
           text='text-emerald-700'
           sub='text-emerald-500'
@@ -270,9 +271,9 @@ const SoldDataKpis = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className='text-base'>Sales payment by month</CardTitle>
+          <CardTitle className='text-base'>Sales revenue by month</CardTitle>
           <CardDescription>
-            Payment taken per month across imported sold-vehicle reports in{" "}
+            Ex-showroom revenue per month (insurance and registration excluded) across imported sold-vehicle reports in{" "}
             {year}
           </CardDescription>
         </CardHeader>
@@ -288,12 +289,12 @@ const SoldDataKpis = () => {
                   <linearGradient id='soldPayment' x1='0' y1='0' x2='0' y2='1'>
                     <stop
                       offset='5%'
-                      stopColor='var(--color-totalPayment)'
+                      stopColor='var(--color-revenue)'
                       stopOpacity={0.35}
                     />
                     <stop
                       offset='95%'
-                      stopColor='var(--color-totalPayment)'
+                      stopColor='var(--color-revenue)'
                       stopOpacity={0.04}
                     />
                   </linearGradient>
@@ -321,9 +322,9 @@ const SoldDataKpis = () => {
                   }
                 />
                 <Area
-                  dataKey='totalPayment'
+                  dataKey='revenue'
                   type='monotone'
-                  stroke='var(--color-totalPayment)'
+                  stroke='var(--color-revenue)'
                   strokeWidth={2}
                   fill='url(#soldPayment)'
                 />
@@ -335,9 +336,9 @@ const SoldDataKpis = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className='text-base'>Payment by purchase type</CardTitle>
+          <CardTitle className='text-base'>Revenue by purchase type</CardTitle>
           <CardDescription>
-            Payment taken per sale date, split by purchase type —{" "}
+            Ex-showroom revenue per sale date, split by purchase type —{" "}
             {month ? `${MONTH_NAMES[month - 1]} ${year}` : `all of ${year}`}
           </CardDescription>
           {monthControl}
@@ -425,7 +426,7 @@ const SoldDataKpis = () => {
                     <TableHead>Date</TableHead>
                     <TableHead>Model</TableHead>
                     <TableHead>Customer</TableHead>
-                    <TableHead className='text-right'>Payment</TableHead>
+                    <TableHead className='text-right'>Revenue</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -441,7 +442,7 @@ const SoldDataKpis = () => {
                         {`${row.customerFirstName} ${row.customerLastName}`.trim()}
                       </TableCell>
                       <TableCell className='text-right'>
-                        {inr(row.totalPayment)}
+                        {inr(dealerRevenue(row))}
                       </TableCell>
                     </TableRow>
                   ))}

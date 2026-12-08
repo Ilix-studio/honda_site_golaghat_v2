@@ -23,6 +23,7 @@ import {
   Activity,
   ReceiptText,
   Bike,
+  UserPlus,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { selectAuth } from "../../redux-store/slices/authSlice";
@@ -31,7 +32,7 @@ import {
   setActiveTab,
 } from "../../redux-store/slices/dashboardTabsSlice";
 
-import { StatCard, type StatCardProps } from "../Admin/AdminDash/StatCard";
+import { GradientCard, type GradientCardProps } from "@/components/ui/gradient-card";
 
 // import CustomerQueries from "./Tabs/CustomerQuery";
 // import JobCardCatalogManager from "../CustomerSystem/JobCard/JobCardCatalogManager";
@@ -101,36 +102,55 @@ const BranchManagerDashboard = () => {
   const stockVehiclesLoading = stockLoading || stockCSVLoading;
 
   // Stat cards built from live query data
-  const operationsStats: Omit<StatCardProps, "index">[] = [
+  const operationsStats: (GradientCardProps & { key: string })[] = [
     {
+      key: "stock",
       title: "Add Stock-Vehicles",
+      badgeText: "Inventory",
+      badgeColor: "#F59E0B",
+      gradient: "orange",
       value: totalStockVehicles,
       icon: Activity,
       loading: stockVehiclesLoading,
       description: "CSV upload and manual additions",
-      action: { label: "Open Stock-Inventory", href: "/manager/stockC/select" },
+      ctaText: "Open Stock-Inventory",
+      ctaHref: "/manager/stockC/select",
     },
     {
+      key: "sales",
       title: "Upload Sales Report",
+      badgeText: "Sales",
+      badgeColor: "#F59E0B",
+      gradient: "orange",
       value: salesReportBatchesData?.data?.length ?? 0,
       icon: ReceiptText,
       loading: salesReportBatchesLoading,
       description: "Upload sold-vehicle CSV/XLSX reports",
-      action: { label: "Upload Sales Info", href: "/manager/sales-report" },
+      ctaText: "Upload Sales Info",
+      ctaHref: "/manager/sales-report",
       highlight: true,
     },
 
     {
+      key: "b2b",
       title: "Create B2B Info",
+      badgeText: "B2B",
+      badgeColor: "#8B5CF6",
+      gradient: "purple",
       value: b2bSalesData?.pagination?.total ?? 0,
       icon: FileText,
       loading: b2bSalesLoading,
       description: "Build a B2B sales challan",
-      action: { label: "Create Challan", href: "/manager/b2b-sales" },
+      ctaText: "Create Challan",
+      ctaHref: "/manager/b2b-sales",
     },
 
     {
+      key: "customers",
       title: "View Customer List",
+      badgeText: "Customers",
+      badgeColor: "#10B981",
+      gradient: "green",
       value: newCustomersData?.pagination.total ?? 0,
       icon: Users,
       loading: newCustomersLoading,
@@ -138,23 +158,45 @@ const BranchManagerDashboard = () => {
       // combines sales reports, manual/CSV stock assignment and service
       // uploads, and the counts overlap, so they won't sum to the total above.
       description: describeCustomerSources(newCustomersData?.sourceCounts),
-      action: { label: "Open", href: "/customers/new" },
+      ctaText: "Open",
+      ctaHref: "/customers/new",
     },
     {
+      key: "manual-register",
+      title: "Manual Register",
+      badgeText: "Customers",
+      badgeColor: "#10B981",
+      gradient: "green",
+      icon: UserPlus,
+      description: "Register a customer by hand with their phone number",
+      ctaText: "Register Customer",
+      ctaHref: "/manager/customers/signup",
+    },
+    {
+      key: "catalogue",
       title: "Bike Catalogue",
+      badgeText: "Catalogue",
+      badgeColor: "#10B981",
+      gradient: "green",
       value: bikesData?.data?.pagination?.total ?? 0,
       icon: Bike,
       loading: bikesLoading,
       description: "Add models and manage catalogue photos",
-      action: { label: "Add Bike", href: "/bikes/add" },
+      ctaText: "Add Bike",
+      ctaHref: "/bikes/add",
     },
     {
+      key: "quotation",
       title: "Create Quotation",
+      badgeText: "Quotes",
+      badgeColor: "#8B5CF6",
+      gradient: "purple",
       value: quotationsData?.total ?? 0,
       icon: FileText,
       loading: quotationsLoading,
       description: "Build a customer price quotation",
-      action: { label: "Open Quotations", href: "/manager/quotations" },
+      ctaText: "Open Quotations",
+      ctaHref: "/manager/quotations",
     },
   ];
 
@@ -307,8 +349,8 @@ const BranchManagerDashboard = () => {
               </CardHeader>
               <CardContent data-onboarding='dashboard-features' className='p-3'>
                 <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-                  {operationsStats.map((stat, i) => (
-                    <StatCard key={stat.title} {...stat} index={i} />
+                  {operationsStats.map((stat) => (
+                    <GradientCard {...stat} key={stat.key} />
                   ))}
                 </div>
               </CardContent>

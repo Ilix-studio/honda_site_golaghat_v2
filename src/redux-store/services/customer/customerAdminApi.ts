@@ -14,6 +14,7 @@ export const CUSTOMER_SOURCE_TAGS = [
   "manual-assign",
   "csv-assign",
   "service-upload",
+  "sales-finance",
 ] as const;
 
 export type CustomerSourceTag = (typeof CUSTOMER_SOURCE_TAGS)[number];
@@ -27,11 +28,21 @@ export interface NewCustomerDTO {
     | "automatic_creation"
     | "branch_admin_manual"
     | "new_csv_sales_report"
+    | "sale_form_otp"
     | undefined;
   createdAt: string;
   name: string | null;
   /** Every pipeline this customer currently appears in; may be empty. */
   sources: CustomerSourceTag[];
+  /** The Finance-approved Sale Form that registered this customer, if any. */
+  saleForm?: {
+    _id: string;
+    applicationNo: string;
+    membership: { ew: boolean; amc: boolean; joy_club: boolean; rsa: boolean };
+    vasPlans: { key: string; name: string; years: number; price: number }[];
+  } | null;
+  /** Model name shown in the Vehicle column — same value as the Sales Report's Model Name. */
+  modelName?: string | null;
   hasVehicle: boolean;
   vehicleSummary?: {
     engineNumber: string | null;

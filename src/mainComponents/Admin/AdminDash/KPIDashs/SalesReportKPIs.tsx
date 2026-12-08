@@ -38,7 +38,7 @@ const countConfig: ChartConfig = {
 };
 
 const paymentConfig: ChartConfig = {
-  totalPayment: { label: "Payment", color: "var(--chart-2)" },
+  revenue: { label: "Revenue", color: "var(--chart-2)" },
 };
 
 const SalesReportKPIs = () => {
@@ -48,7 +48,7 @@ const SalesReportKPIs = () => {
 
   const daily = stats?.daily ?? [];
   const hasCount = daily.some((d) => d.count > 0);
-  const hasPayment = daily.some((d) => d.totalPayment > 0);
+  const hasPayment = daily.some((d) => d.revenue > 0);
 
   const kpis: Omit<StatCardProps, "index">[] = [
     {
@@ -60,11 +60,11 @@ const SalesReportKPIs = () => {
       action: { label: "Details", href: "/admin/sales-report" },
     },
     {
-      title: "Total Payment",
-      value: stats ? inr(stats.totals.totalPayment) : "—",
+      title: "Revenue (Ex-showroom)",
+      value: stats ? inr(stats.totals.revenue) : "—",
       icon: IndianRupee,
       loading: isLoading,
-      description: "Sum of imported payment",
+      description: "Excludes insurance & registration",
       action: { label: "Details", href: "/admin/sales-report" },
     },
   ];
@@ -172,11 +172,11 @@ const SalesReportKPIs = () => {
                     }
                   />
                   <Area
-                    dataKey='totalPayment'
+                    dataKey='revenue'
                     type='monotone'
-                    fill='var(--color-totalPayment)'
+                    fill='var(--color-revenue)'
                     fillOpacity={0.2}
-                    stroke='var(--color-totalPayment)'
+                    stroke='var(--color-revenue)'
                     strokeWidth={2}
                   />
                 </AreaChart>

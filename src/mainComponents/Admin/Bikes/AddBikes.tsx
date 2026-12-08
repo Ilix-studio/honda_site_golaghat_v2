@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Plus, X, Trash2 } from "lucide-react";
+import { Eye, Plus, X, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "../../../hooks/redux";
 import { addNotification } from "../../../redux-store/slices/uiSlice";
@@ -243,8 +243,15 @@ const AddBikes = () => {
     <div className='min-h-screen bg-gray-50'>
       <div className='container max-w-6xl px-4 py-8'>
         <Card>
-          <CardHeader>
+          <CardHeader className='flex flex-row items-center justify-between'>
             <CardTitle>Add New Vehicle</CardTitle>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={() => navigate("/viewAll")}
+            >
+              <Eye className='w-4 h-4 mr-2' /> View All Homepage Vehicles
+            </Button>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className='space-y-8'>

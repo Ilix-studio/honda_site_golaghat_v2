@@ -7,10 +7,16 @@ import {
   ClipboardList,
 } from "lucide-react";
 
-import { StatCard, type StatCardProps } from "../../Admin/AdminDash/StatCard";
+import {
+  GradientCard,
+  type GradientCardProps,
+} from "@/components/ui/gradient-card";
 
 import {
   useGetAllServiceAdminsQuery,
+  useGetAllPartAdminsQuery,
+  useGetAllStaffQuery,
+  useGetAllFinanceQuery,
 } from "../../../redux-store/services/adminApi";
 import { useGetSaleFormsQuery } from "@/redux-store/services/saleFormApi";
 import { useGetAllVASQuery } from "@/redux-store/services/BikeSystemApi2/VASApi";
@@ -28,6 +34,20 @@ const OperationOpz = () => {
 
   const { data: serviceAdminsData, isLoading: serviceAdminsLoading } =
     useGetAllServiceAdminsQuery();
+  const { data: partAdminsData, isLoading: partAdminsLoading } =
+    useGetAllPartAdminsQuery();
+  const { data: salesData, isLoading: salesLoading } = useGetAllStaffQuery();
+  const { data: financeData, isLoading: financeLoading } =
+    useGetAllFinanceQuery();
+
+  // Every role the Branch-Admin created; the endpoints are scoped to its branch.
+  const totalRolesCount =
+    (serviceAdminsData?.count ?? 0) +
+    (partAdminsData?.count ?? 0) +
+    (salesData?.count ?? 0) +
+    (financeData?.count ?? 0);
+  const totalRolesLoading =
+    serviceAdminsLoading || partAdminsLoading || salesLoading || financeLoading;
   const { data: myLeaveData, isLoading: myLeaveLoading } = useGetMyLeavesQuery(
     {},
   );
@@ -35,70 +55,91 @@ const OperationOpz = () => {
     useGetBikePricesQuery();
 
   // Stat cards built from live query data
-  const operationsStatsZ: Omit<StatCardProps, "index">[] = [
+  const operationsStatsZ: GradientCardProps[] = [
     {
       title: "Add Value-Added Services",
+      badgeText: "Services",
+      badgeColor: "#10B981",
+      gradient: "green",
       value: vasData?.total ?? "—",
       icon: TrendingUp,
       loading: vasLoading,
       description: "Activate VAS on vehicles",
-      action: { label: "Open VAS Manager", href: "/manager/vas/select" },
+      ctaText: "Open VAS Manager",
+      ctaHref: "/manager/view/vas",
     },
 
     {
       title: "Add Admin Roles",
-      value: serviceAdminsData?.count ?? 0,
+      badgeText: "Roles",
+      badgeColor: "#F59E0B",
+      gradient: "orange",
+      value: totalRolesCount,
       icon: Cog,
-      loading: serviceAdminsLoading,
-      description: "Create & manage Admins for your branch",
-      action: {
-        label: "Assign Roles",
-        href: "/manager/assign-role",
-      },
+      loading: totalRolesLoading,
+      description: "Service, Part, Sales & Finance users in your branch",
+      ctaText: "Assign Roles",
+      ctaHref: "/manager/assign-role",
     },
     {
       title: "Sale Forms",
+      badgeText: "Sales",
+      badgeColor: "#8B5CF6",
+      gradient: "purple",
       value: saleFormData?.pagination.total ?? 0,
       icon: ClipboardList,
       loading: saleFormLoading,
       description: "Delete requests awaiting your approval",
-      action: { label: "Open Sale Forms", href: "/manager/sale-forms" },
+      ctaText: "Open Sale Forms",
+      ctaHref: "/manager/sale-forms",
       highlight: (saleFormData?.pagination.total ?? 0) > 0,
     },
     {
       title: "Apply Leave",
+      badgeText: "Leave",
+      badgeColor: "#10B981",
+      gradient: "green",
       //Add Badge
       value: myLeaveData?.data?.length ?? 0,
       icon: Regex,
       loading: myLeaveLoading,
       description: "My Leave Application",
-      action: { label: "Open", href: "/manager/apply-leave" },
+      ctaText: "Open",
+      ctaHref: "/manager/apply-leave",
     },
     {
       title: "Add New Price",
+      badgeText: "Pricing",
+      badgeColor: "#4B5563",
+      gradient: "gray",
       value: bikePricesData?.count ?? "—",
       icon: IndianRupee,
       loading: bikePricesLoading,
       description: "Edit bike model prices, one by one or all at once",
-      action: { label: "Open Price Manager", href: "/manager/add-new-price" },
+      ctaText: "Open Price Manager",
+      ctaHref: "/manager/add-new-price",
       highlight: true,
     },
     {
       title: "Raise Maintenance Request",
+      badgeText: "Maintenance",
+      badgeColor: "#10B981",
+      gradient: "green",
       //Add Badge
       value: "_",
       icon: Bot,
       loading: false,
       description: "My Leave Application",
-      action: { label: "Open", href: "/manager/raise-maintenance-request" },
+      ctaText: "Open",
+      ctaHref: "/manager/raise-maintenance-request",
     },
   ];
 
   return (
     <>
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-        {operationsStatsZ.map((stat, i) => (
-          <StatCard key={stat.title} {...stat} index={i} />
+        {operationsStatsZ.map((stat) => (
+          <GradientCard key={stat.title} {...stat} />
         ))}
       </div>
     </>

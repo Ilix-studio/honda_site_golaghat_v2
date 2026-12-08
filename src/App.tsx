@@ -1,3 +1,4 @@
+import VoiceNavigator from "@/mainComponents/shared/VoiceNavigator";
 import React, { useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
@@ -134,6 +135,8 @@ const App: React.FC = () => {
           },
         }}
       />
+
+      <VoiceNavigator />
 
       <Routes>
         {/* IMMEDIATE — no lazy, no wrapper */}

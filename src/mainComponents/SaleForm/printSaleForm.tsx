@@ -7,6 +7,7 @@ import {
   ACCESSORY_KEYS,
   ACCESSORY_LABELS,
   accessoryTotal,
+  saleTotal,
   formatRupees,
   type SaleForm,
 } from "@/types/saleForm.types";
@@ -45,6 +46,10 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; c
 .side > div:last-child { border-bottom: 0; }
 .srow { display: flex; align-items: center; justify-content: space-between; padding: .6mm 2mm; font-weight: 700; font-size: 7.5pt; min-height: 5.6mm; }
 .srow .price { font-weight: 600; font-size: 8pt; }
+.srow .pv { display: inline-block; min-width: 14mm; text-align: right; border-bottom: 1px dotted #000; margin-right: 1.5mm; font-weight: 600; font-size: 8pt; min-height: 3.6mm; line-height: 3.6mm; }
+.srow.total { background: #f2f2f2; }
+.brk { display: block; margin-top: .6mm; font-weight: 400; font-size: 6.5pt; color: #333; }
+.srow .plan { display: block; font-weight: 600; font-size: 6.5pt; color: #333; }
 .shead { text-align: center; font-weight: 700; font-size: 8pt; padding: 1mm 0; border-bottom: 1px solid #000; }
 .fld { padding: 1mm 2mm; font-weight: 700; font-size: 7.5pt; }
 .fld .v { display: block; margin-top: .5mm; font-weight: 600; font-size: 9pt; min-height: 5mm; border-bottom: 1px dotted #000; }
@@ -95,6 +100,9 @@ const PaperForm = ({ f }: { f: SaleForm }) => {
     ...ACCESSORY_KEYS.filter((k) => f.accessories?.[k]).map((k) => ({ price: f.accessory_prices?.[k] ?? "" })),
     ...extras,
   ]);
+  const plansTotal = (f.vas_plans ?? [])
+    .filter((p) => f.membership?.[p.key])
+    .reduce((sum, p) => sum + (p.price || 0), 0);
   const signedByOtp = f.customerOtp?.verifiedAt
     ? `Verified by OTP on ${new Date(f.customerOtp.verifiedAt).toLocaleString("en-IN")}${
         f.customerOtp.verifiedPhone ? ` (+91 ${f.customerOtp.verifiedPhone})` : ""
@@ -135,6 +143,10 @@ const PaperForm = ({ f }: { f: SaleForm }) => {
             <div className='grp'>
               <small>COLOUR</small>
               <Boxes value={v.colour} n={6} />
+            </div>
+            <div className='grp'>
+              <small>CC</small>
+              <Boxes value={v.cc} n={3} />
             </div>
           </Row>
           <Row sn={4} label='*VILL/TOWN'>
@@ -227,29 +239,49 @@ const PaperForm = ({ f }: { f: SaleForm }) => {
           <div>
             {(
               [
-                ["EW", f.membership.ew],
-                ["AMC", f.membership.amc],
-                ["JOY CLUB", f.membership.joy_club],
-                ["RSA", f.membership.rsa],
+                ["EW", "ew"],
+                ["AMC", "amc"],
+                ["JOY CLUB", "joy_club"],
+                ["RSA", "rsa"],
               ] as const
-            ).map(([label, on]) => (
-              <div key={label} className='srow'>
-                <span>{label}</span>
-                <Tick on={on} />
-              </div>
-            ))}
+            ).map(([label, key]) => {
+              const on = f.membership[key];
+              // The plan Sales picked for a ticked box: name and term under the
+              // label, price beside the tick (same pattern as the accessories).
+              const plan = on ? f.vas_plans?.find((p) => p.key === key) : undefined;
+              return (
+                <div key={label} className='srow'>
+                  <span>
+                    {label}
+                    {plan && (
+                      <span className='plan'>
+                        {plan.name} · {plan.years} yr
+                      </span>
+                    )}
+                  </span>
+                  <span style={{ display: "flex", alignItems: "center" }}>
+                    {plan && (
+                      <span className='price' style={{ marginRight: "1.5mm" }}>
+                        {formatRupees(plan.price)}
+                      </span>
+                    )}
+                    <Tick on={on} />
+                  </span>
+                </div>
+              );
+            })}
           </div>
           <div>
-            <div className='shead'>ACCESSORY</div>
+            <div className='shead'>ACCESSORY &nbsp;·&nbsp; PRICE (₹)</div>
             {ACCESSORY_KEYS.map((k) => (
               <div key={k} className='srow'>
                 <span>{ACCESSORY_LABELS[k].toUpperCase()}</span>
                 <span style={{ display: "flex", alignItems: "center" }}>
-                  {f.accessories?.[k] && f.accessory_prices?.[k] && (
-                    <span className='price' style={{ marginRight: "1.5mm" }}>
-                      {formatRupees(Number(f.accessory_prices[k]))}
-                    </span>
-                  )}
+                  <span className='pv'>
+                    {f.accessories?.[k] && f.accessory_prices?.[k]
+                      ? formatRupees(Number(f.accessory_prices[k]))
+                      : ""}
+                  </span>
                   <Tick on={f.accessories?.[k]} />
                 </span>
               </div>
@@ -258,27 +290,30 @@ const PaperForm = ({ f }: { f: SaleForm }) => {
               <div key={i} className='srow'>
                 <span>{(a.name || "OTHER").toUpperCase()}</span>
                 <span style={{ display: "flex", alignItems: "center" }}>
-                  {a.price && (
-                    <span className='price' style={{ marginRight: "1.5mm" }}>
-                      {formatRupees(Number(a.price))}
-                    </span>
-                  )}
+                  <span className='pv'>{a.price ? formatRupees(Number(a.price)) : ""}</span>
                   <Tick on />
                 </span>
               </div>
             ))}
-            {total > 0 && (
-              <div className='srow'>
-                <span>TOTAL</span>
-                <span className='price'>{formatRupees(total)}</span>
-              </div>
+            <div className='srow total'>
+              <span>ACCESSORIES TOTAL</span>
+              <span className='price'>{formatRupees(total)}</span>
+            </div>
+          </div>
+          {f.finance.finance_or_cash !== "Cash" && (
+            <div className='fld'>
+              Financer name<span className='v'>{f.finance.financer_name}</span>
+            </div>
+          )}
+          <div className='fld'>
+            Total price<span className='v'>{formatRupees(saleTotal(f))}</span>
+            {!f.finance.total_price && (
+              <span className='brk'>
+                Ex-showroom {formatRupees(Number(v.ex_showroom_price) || 0)}
+                {plansTotal > 0 && ` + Plans ${formatRupees(plansTotal)}`}
+                {total > 0 && ` + Accessories ${formatRupees(total)}`}
+              </span>
             )}
-          </div>
-          <div className='fld'>
-            Financer name<span className='v'>{f.finance.financer_name}</span>
-          </div>
-          <div className='fld'>
-            M.O.P<span className='v'>{f.finance.mop}</span>
           </div>
           <div className='fld'>
             REG. NO<span className='v'>{f.registration.registration_no}</span>

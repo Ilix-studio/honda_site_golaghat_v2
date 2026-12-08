@@ -8,6 +8,10 @@ export interface IValueAddedService {
   serviceName: string;
   description: string;
   coverageYears: number;
+  category?: "EW" | "AMC" | "JOY_CLUB" | "RSA" | "";
+  ccMin?: number;
+  ccMax?: number;
+  recommended?: boolean;
   priceStructure: {
     basePrice: number;
   };
@@ -23,6 +27,10 @@ export interface CreateVASRequest {
   serviceName: string;
   description?: string; // ← add this
   coverageYears: number;
+  category?: "EW" | "AMC" | "JOY_CLUB" | "RSA" | "";
+  ccMin?: number;
+  ccMax?: number;
+  recommended?: boolean;
   priceStructure: {
     basePrice: number;
   };
@@ -73,6 +81,10 @@ export interface CustomerActiveServicesResponse {
 export interface CreateVASRequest {
   serviceName: string;
   coverageYears: number;
+  category?: "EW" | "AMC" | "JOY_CLUB" | "RSA" | "";
+  ccMin?: number;
+  ccMax?: number;
+  recommended?: boolean;
   priceStructure: {
     basePrice: number;
   };

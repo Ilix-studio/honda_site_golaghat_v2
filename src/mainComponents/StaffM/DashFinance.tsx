@@ -1,6 +1,13 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ClipboardCheck, CheckCircle2, Undo2, Webhook, Activity, FileText } from "lucide-react";
+import {
+  ClipboardCheck,
+  CheckCircle2,
+  Undo2,
+  Webhook,
+  Activity,
+  FileText,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAppSelector } from "@/hooks/redux";
@@ -10,16 +17,24 @@ import { useGetMyLeavesQuery } from "@/redux-store/services/NewFeatures/leaveApi
 import { useGetSaleFormsQuery } from "@/redux-store/services/saleFormApi";
 import RoleOnboarding from "@/mainComponents/shared/RoleOnboarding";
 import { StatCard, type StatCardProps } from "../Admin/AdminDash/StatCard";
-import SaleFormList from "../SaleForm/SaleFormList";
 
 const FinanceDashboard = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAppSelector(selectAuth);
 
   const skip = !isAuthenticated;
-  const pending = useGetSaleFormsQuery({ status: "PENDING_FINANCE", limit: 1 }, { skip });
-  const returned = useGetSaleFormsQuery({ status: "RETURNED", limit: 1 }, { skip });
-  const approved = useGetSaleFormsQuery({ status: "FINANCE_APPROVED", limit: 1 }, { skip });
+  const pending = useGetSaleFormsQuery(
+    { status: "PENDING_FINANCE", limit: 1 },
+    { skip },
+  );
+  const returned = useGetSaleFormsQuery(
+    { status: "RETURNED", limit: 1 },
+    { skip },
+  );
+  const approved = useGetSaleFormsQuery(
+    { status: "FINANCE_APPROVED", limit: 1 },
+    { skip },
+  );
 
   const myLeaves = useGetMyLeavesQuery({}, { skip });
   const quotations = useGetQuotationsQuery({ limit: 1 }, { skip });
@@ -84,7 +99,8 @@ const FinanceDashboard = () => {
               Welcome, {user?.name || "Finance"}
             </h1>
             <p className='text-gray-500 mt-2 text-sm md:text-base max-w-lg'>
-              Give every submitted sale form its final check and record the down payment.
+              Give every submitted sale form its final check and record the down
+              payment.
             </p>
           </div>
           <div className='flex flex-col items-start md:items-end gap-3'>
@@ -103,16 +119,21 @@ const FinanceDashboard = () => {
       </div>
 
       <div className='container px-4 py-8 space-y-6'>
-        <Card size='sm' className='border border-gray-200 shadow-sm rounded-2xl'>
+        <Card
+          size='sm'
+          className='border border-gray-200 shadow-sm rounded-2xl'
+        >
           <CardContent data-onboarding='dashboard-features' className='p-6'>
-            <div data-onboarding='dashboard-navigation' className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
+            <div
+              data-onboarding='dashboard-navigation'
+              className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'
+            >
               {stats.map((s, i) => (
                 <StatCard key={s.title} {...s} index={i} />
               ))}
             </div>
           </CardContent>
         </Card>
-        <SaleFormList />
       </div>
       <RoleOnboarding />
     </div>

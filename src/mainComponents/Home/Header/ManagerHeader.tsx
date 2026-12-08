@@ -48,23 +48,17 @@ const routeConfig: Record<
     showBack: true,
     backTo: "/manager/dashboard",
   },
-  "/manager/vas/select": {
-    title: "Manage Value Added Services",
-    subtitle: "",
-    showBack: true,
-    backTo: "/manager/dashboard",
-  },
   "/manager/forms/vas": {
     title: " Create Value Added Services",
     subtitle: "",
     showBack: true,
-    backTo: "/manager/vas/select",
+    backTo: "/manager/dashboard",
   },
   "/manager/view/vas": {
     title: " List Value Added Services",
     subtitle: "",
     showBack: true,
-    backTo: "/manager/vas/select",
+    backTo: "/manager/dashboard",
   },
   "/manager/stockC/select": {
     title: " Manage Stock-Inventory",

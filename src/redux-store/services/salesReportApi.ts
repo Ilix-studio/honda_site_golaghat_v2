@@ -117,6 +117,8 @@ export interface SalesReportBatch {
   branchId: string;
   totalRecords: number;
   totalPayment: number;
+  /** Dealer revenue: ex-showroom only (total payment minus insurance and registration). */
+  revenue: number;
   matchedCount: number;
   unmatchedCount: number;
   reviewCount: number;
@@ -141,6 +143,7 @@ export interface SalesReportDeletedBatch {
   branchId: string;
   totalRecords: number;
   totalPayment: number;
+  revenue: number;
   deletedBy?: string;
   deletedByRole?: string;
   deletedAt?: string;
@@ -158,19 +161,21 @@ export interface SalesReportKpiResponse {
     totals: {
       totalRecords: number;
       totalPayment: number;
+      /** Dealer revenue: ex-showroom only — insurance and registration are pass-through money. */
+      revenue: number;
       /** Rows whose vehicle exists in no stock collection — real sales the stock tiles can't show. */
       salesWithoutStock: number;
       /** Rows that matched a stock vehicle but never flipped it to Sold — sold stock still counted as available. */
       matchedStockNotFlipped: number;
     };
-    monthly: { month: string; count: number; totalPayment: number }[];
+    monthly: { month: string; count: number; totalPayment: number; revenue: number }[];
     /** Per sale date (yyyy-mm-dd), only dates that have sales. */
-    daily: { date: string; count: number; totalPayment: number }[];
+    daily: { date: string; count: number; totalPayment: number; revenue: number }[];
     /** Per sale date × purchase type (yyyy-mm-dd), only combinations that have sales. */
-    dailyByPurchaseType: { date: string; purchaseType: string; count: number; totalPayment: number }[];
-    byPurchaseType: { purchaseType: string; count: number; totalPayment: number }[];
+    dailyByPurchaseType: { date: string; purchaseType: string; count: number; totalPayment: number; revenue: number }[];
+    byPurchaseType: { purchaseType: string; count: number; totalPayment: number; revenue: number }[];
     byOutcome: { outcome: SalesReportMatchOutcome; count: number }[];
-    perBranch: { branchId: string; count: number; totalPayment: number }[];
+    perBranch: { branchId: string; count: number; totalPayment: number; revenue: number }[];
   };
 }
 
@@ -379,3 +384,14 @@ export const {
   useUpdateSalesReportRowMutation,
   useDeleteSalesReportRowMutation,
 } = salesReportApi;
+
+/**
+ * What the dealer earns on one sale: the ex-showroom price. Total Payment also
+ * holds insurance (paid to the insurer) and registration (paid to the RTO /
+ * state), so it is never dealer revenue. Rows from before the three amounts
+ * were stored separately have no insurance / registration and fall back to
+ * their whole total.
+ */
+export const dealerRevenue = (
+  r: Pick<SalesReportRow, "totalPayment" | "insuranceAmount" | "registrationAmount">,
+) => r.totalPayment - (r.insuranceAmount ?? 0) - (r.registrationAmount ?? 0);

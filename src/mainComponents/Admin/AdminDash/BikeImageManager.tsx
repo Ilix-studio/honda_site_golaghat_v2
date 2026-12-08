@@ -1,3 +1,4 @@
+import UploadBorder from "@/mainComponents/shared/UploadBorder";
 import { useState, useRef } from "react";
 import { celebrate } from "@/lib/celebrate";
 import { useParams, useNavigate } from "react-router-dom";
@@ -216,7 +217,8 @@ const UploadZone = ({ bikeId, onSuccess }: UploadZoneProps) => {
               ))}
             </div>
 
-            <Button
+            <UploadBorder active={!uploading} fullWidth className='rounded-xl'>
+<Button
               onClick={(e) => {
                 e.stopPropagation();
                 handleUpload();
@@ -236,6 +238,7 @@ const UploadZone = ({ bikeId, onSuccess }: UploadZoneProps) => {
                 </span>
               )}
             </Button>
+</UploadBorder>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,3 +1,4 @@
+import UploadBorder from "@/mainComponents/shared/UploadBorder";
 import { useState, useEffect } from "react";
 import { celebrate } from "@/lib/celebrate";
 import { useParams, Link } from "react-router-dom";
@@ -416,7 +417,8 @@ const EditBikeImage = () => {
                         />
                       </div>
                       <div className='flex gap-2'>
-                        <Button
+                        <UploadBorder active={!(!newImageAlt.trim() || uploadLoading)} fullWidth className='flex-1'>
+<Button
                           onClick={handleUploadImage}
                           disabled={!newImageAlt.trim() || uploadLoading}
                           className='flex-1'
@@ -433,6 +435,7 @@ const EditBikeImage = () => {
                             </>
                           )}
                         </Button>
+</UploadBorder>
                         <Button
                           variant='outline'
                           onClick={() => {

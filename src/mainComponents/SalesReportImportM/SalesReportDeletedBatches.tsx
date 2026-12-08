@@ -49,7 +49,7 @@ export default function SalesReportDeletedBatches() {
                 <TableHead>Batch ID</TableHead>
                 <TableHead>Uploaded</TableHead>
                 <TableHead>Records</TableHead>
-                <TableHead>Total Payment</TableHead>
+                <TableHead>Revenue</TableHead>
                 <TableHead>Deleted By Role</TableHead>
                 <TableHead>Deleted At</TableHead>
               </TableRow>
@@ -60,7 +60,7 @@ export default function SalesReportDeletedBatches() {
                   <TableCell className='font-mono text-xs'>{b.batchId}</TableCell>
                   <TableCell>{formatDateTime(b.importDate)}</TableCell>
                   <TableCell>{b.totalRecords}</TableCell>
-                  <TableCell>{inr(b.totalPayment)}</TableCell>
+                  <TableCell>{inr(b.revenue)}</TableCell>
                   <TableCell>{b.deletedByRole ?? "—"}</TableCell>
                   <TableCell>{formatDateTime(b.deletedAt)}</TableCell>
                 </TableRow>

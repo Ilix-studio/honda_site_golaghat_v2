@@ -143,13 +143,15 @@ const CustomerLogin: React.FC<CustomerLoginProps> = ({ onLoginSuccess }) => {
     }
   };
 
-  const handleVerifyOtp = async () => {
-    if (otp.length !== 6 || !confirmationResult) return;
+  // `code` is passed by the input's onComplete: it fires in the same tick as
+  // the last digit, before the `otp` state has caught up.
+  const handleVerifyOtp = async (code: string = otp) => {
+    if (code.length !== 6 || !confirmationResult || isLoading) return;
 
     setIsLoading(true);
 
     try {
-      const result = await confirmationResult.confirm(otp);
+      const result = await confirmationResult.confirm(code);
       const firebaseUser = result.user;
       const idToken = await firebaseUser.getIdToken();
 
@@ -265,6 +267,7 @@ const CustomerLogin: React.FC<CustomerLoginProps> = ({ onLoginSuccess }) => {
                         maxLength={6}
                         value={otp}
                         onChange={(value) => setOtp(value)}
+                        onComplete={handleVerifyOtp}
                         disabled={isLoading}
                       >
                         <InputOTPGroup>
@@ -287,7 +290,7 @@ const CustomerLogin: React.FC<CustomerLoginProps> = ({ onLoginSuccess }) => {
                   )}
 
                   <Button
-                    onClick={handleVerifyOtp}
+                    onClick={() => handleVerifyOtp()}
                     disabled={otp.length !== 6 || isLoading}
                     className='w-full h-12 bg-red-600 hover:bg-red-700 text-white font-medium'
                   >

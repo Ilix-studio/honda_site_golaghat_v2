@@ -31,6 +31,7 @@ const SOURCE_LABEL: Record<string, string> = {
   automatic_creation: "Auto (service import)",
   branch_admin_manual: "Manual Assigned",
   new_csv_sales_report: "New (CSV Sales Report)",
+  sale_form_otp: "Sale Form (Finance approved)",
 };
 
 /**
@@ -305,7 +306,7 @@ export default function NewCustomerList() {
                                   variant='outline'
                                   className='bg-blue-50 text-blue-700 border-blue-200 cursor-help'
                                 >
-                                  Assigned
+                                  {c.modelName || "Assigned"}
                                   <Info className='ml-1 h-3 w-3' />
                                 </Badge>
                               </TooltipTrigger>
@@ -326,6 +327,13 @@ export default function NewCustomerList() {
                                 </div>
                               </TooltipContent>
                             </Tooltip>
+                          ) : c.modelName ? (
+                            <Badge
+                              variant='outline'
+                              className='bg-gray-50 text-gray-700 border-gray-200'
+                            >
+                              {c.modelName}
+                            </Badge>
                           ) : (
                             <Badge
                               variant='outline'

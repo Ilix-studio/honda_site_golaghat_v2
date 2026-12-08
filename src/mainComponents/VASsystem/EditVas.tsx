@@ -1,3 +1,4 @@
+import VasSaleFormFields from "./VasSaleFormFields";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useParams, useNavigate } from "react-router-dom"; // <-- Changed import
@@ -20,6 +21,10 @@ interface FormData {
   basePrice: number;
   benefits: string[];
   isActive: boolean;
+  category: "EW" | "AMC" | "JOY_CLUB" | "RSA" | "";
+  ccMin: number;
+  ccMax: number;
+  recommended: boolean;
 }
 
 interface FormErrors {
@@ -43,6 +48,10 @@ const EditVas = ({ vasId: propVasId, onClose, onSuccess }: EditVasProps) => {
     basePrice: 0,
     benefits: [],
     isActive: true,
+    category: "",
+    ccMin: 0,
+    ccMax: 0,
+    recommended: false,
   });
 
   const [newBenefit, setNewBenefit] = useState("");
@@ -78,6 +87,10 @@ const EditVas = ({ vasId: propVasId, onClose, onSuccess }: EditVasProps) => {
         basePrice: vas.priceStructure?.basePrice || 0,
         benefits: vas.benefits || [],
         isActive: vas.isActive ?? true,
+        category: vas.category ?? "",
+        ccMin: vas.ccMin ?? 0,
+        ccMax: vas.ccMax ?? 0,
+        recommended: vas.recommended ?? false,
       });
       setIsDirty(false);
     }
@@ -162,6 +175,10 @@ const EditVas = ({ vasId: propVasId, onClose, onSuccess }: EditVasProps) => {
           },
           benefits: formData.benefits,
           isActive: formData.isActive,
+          category: formData.category || undefined,
+          ccMin: formData.ccMin,
+          ccMax: formData.ccMax,
+          recommended: formData.recommended,
         },
       }).unwrap();
 
@@ -355,6 +372,14 @@ const EditVas = ({ vasId: propVasId, onClose, onSuccess }: EditVasProps) => {
               Formatted: {formatCurrency(formData.basePrice)}
             </p>
           </div>
+
+          <VasSaleFormFields
+            value={formData}
+            onChange={(patch) => {
+              setFormData((prev) => ({ ...prev, ...patch }));
+              setIsDirty(true);
+            }}
+          />
 
           {/* Coverage Years */}
           <div>

@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Plus, ChevronRight } from "lucide-react";
+import {
+  GradientCard,
+  type GradientCardProps,
+} from "@/components/ui/gradient-card";
+import { useAppSelector } from "@/hooks/redux";
+import { selectUserRole } from "@/redux-store/slices/authSlice";
 
-import { Link } from "react-router-dom"; // ─── helpers ────────────────────────────────────────────────────────────────
+// ─── helpers ────────────────────────────────────────────────────────────────
 export const formatTimeAgo = (dateString: string) => {
   const diff = Date.now() - new Date(dateString).getTime();
   const h = Math.floor(diff / 36e5);
@@ -40,76 +44,56 @@ export interface MetricTileProps {
   packed?: boolean;
 }
 
+// Cards cycle through every colour, and each role starts the cycle at a
+// different one, so no two roles' dashboards open with the same colour.
+const CARD_GRADIENTS: NonNullable<GradientCardProps["gradient"]>[] = [
+  "orange",
+  "purple",
+  "green",
+  "blue",
+  "rose",
+  "yellow",
+  "gray",
+];
+const ROLE_OFFSET: Record<string, number> = {
+  "Super-Admin": 1,
+  "Branch-Admin": 3,
+  "Service-Admin": 0,
+  "Part-Admin": 2,
+  Sales: 4,
+  Finance: 5,
+  Developer: 6,
+};
+
 export const StatCard = ({
   title,
   value,
-  icon: Icon,
+  icon,
   loading,
   description,
   action,
-
   index,
   highlight,
-}: StatCardProps) => (
-  <motion.div
-    initial={{ opacity: 0, y: 24 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.45, delay: index * 0.07, ease: "easeOut" }}
-    className={`group relative overflow-hidden rounded-2xl bg-white shadow-lg hover:shadow-md transition-shadow duration-300 ${
-      highlight ? "border-2 border-red-500" : "border border-gray-200"
-    }`}
-  >
-    <div className='absolute top-0 left-0 h-1 w-full' />
-    <div
-      className='absolute inset-0 opacity-[0.025] pointer-events-none'
-      style={{
-        backgroundImage:
-          "repeating-linear-gradient(0deg,#000 0,#000 1px,transparent 1px,transparent 20px),repeating-linear-gradient(90deg,#000 0,#000 1px,transparent 1px,transparent 20px)",
-      }}
+}: StatCardProps) => {
+  const role = useAppSelector(selectUserRole);
+  return (
+    <GradientCard
+      title={title}
+      value={value}
+      icon={icon}
+      loading={loading}
+      description={description}
+      ctaText={action.label}
+      ctaHref={action.href}
+      highlight={highlight}
+      gradient={
+        CARD_GRADIENTS[
+          ((ROLE_OFFSET[role ?? ""] ?? 0) + index) % CARD_GRADIENTS.length
+        ]
+      }
     />
-
-    <div className='relative p-5 flex flex-col gap-4'>
-      {/* header */}
-      <div className='flex items-start justify-between'>
-        <Icon className='w-5 h-5' />
-      </div>
-
-      {/* value */}
-      <div>
-        <p className='text-xs font-semibold uppercase tracking-widest text-gray-800 mb-1'>
-          {title}
-        </p>
-        {loading ? (
-          <div className='h-9 w-20 bg-gray-100 animate-pulse rounded-lg' />
-        ) : value !== undefined ? (
-          <p className='text-4xl font-black text-gray-900 leading-none tabular-nums'>
-            {typeof value === "number" ? value.toLocaleString("en-IN") : value}
-          </p>
-        ) : (
-          <p className='text-sm text-gray-800 italic'>{description}</p>
-        )}
-        {value !== undefined && (
-          <p className='text-xs text-gray-500 mt-1'>{description}</p>
-        )}
-      </div>
-
-      {/* action */}
-      <Link to={action.href}>
-        <Button
-          variant='ghost'
-          size='sm'
-          className='w-auto justify-between px-3 h-9 rounded-2xl bg-blue-900 hover:bg-blue-100 text-white hover:text-gray-900 transition-all group/btn cursor-pointer'
-        >
-          <span className='flex items-center gap-1.5 text-xs font-medium'>
-            <Plus className='w-3 h-3' />
-            {action.label}
-          </span>
-          <ChevronRight className='w-3 h-3 opacity-0 group-hover/btn:opacity-100 transition-opacity' />
-        </Button>
-      </Link>
-    </div>
-  </motion.div>
-);
+  );
+};
 export const MetricTile = ({
   label,
   value,

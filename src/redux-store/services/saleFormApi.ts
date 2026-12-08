@@ -127,6 +127,55 @@ export const saleFormApi = apiSlice.injectEndpoints({
       invalidatesTags: ["SaleForm"],
     }),
 
+    getStockLookup: builder.query<
+      {
+        success: boolean;
+        data:
+          | { found: false }
+          | {
+              found: true;
+              model: string;
+              type: string;
+              colour: string;
+              price: string;
+              cc: string;
+              frameNo: string;
+              engineNo: string;
+              status: string;
+              otherBranch: boolean;
+            };
+      },
+      { frame?: string; engine?: string }
+    >({
+      query: ({ frame, engine }) => {
+        const qs = new URLSearchParams();
+        if (frame) qs.set("frame", frame);
+        if (engine) qs.set("engine", engine);
+        return `/sale-forms/stock-lookup?${qs}`;
+      },
+    }),
+
+    updateSaleFormMembership: builder.mutation<
+      SaleFormResponse,
+      { id: string; membership: SaleFormData["membership"]; vas_plans: SaleFormData["vas_plans"] }
+    >({
+      query: ({ id, ...body }) => ({ url: `/sale-forms/${id}/membership`, method: "PATCH", body }),
+      invalidatesTags: (_r, _e, { id }) => [{ type: "SaleForm", id }, "SaleForm", "Customer"],
+    }),
+
+    getVasOptions: builder.query<
+      {
+        success: boolean;
+        data: Record<
+          "ew" | "amc" | "joy_club" | "rsa",
+          { _id: string; name: string; years: number; price: number; benefits: string[]; best: boolean }[]
+        >;
+      },
+      { cc: number }
+    >({
+      query: ({ cc }) => `/sale-forms/vas-options?cc=${cc}`,
+    }),
+
     getSaleFormOptions: builder.query<{ success: boolean; data: SaleFormOptions }, void>({
       query: () => ({ url: "/sale-forms/options" }),
       providesTags: ["SaleFormOption"],
@@ -175,6 +224,9 @@ export const {
   useDeleteSaleFormMutation,
   useVerifyCustomerOtpMutation,
   useGetSaleFormOptionsQuery,
+  useLazyGetStockLookupQuery,
+  useGetVasOptionsQuery,
+  useUpdateSaleFormMembershipMutation,
   useAddSaleFormOptionMutation,
   useDeleteSaleFormOptionMutation,
   useLazyExportSalesRecordsQuery,

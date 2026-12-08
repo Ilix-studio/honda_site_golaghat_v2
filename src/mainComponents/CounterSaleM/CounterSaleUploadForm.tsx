@@ -1,3 +1,4 @@
+import UploadBorder from "@/mainComponents/shared/UploadBorder";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -215,7 +216,8 @@ export default function CounterSaleUploadForm() {
               button in place so the same file can simply be retried. */}
           {!isUploaded && (
             <div className='flex justify-end mt-4'>
-              <Button type='submit' disabled={!file || isUploading}>
+              <UploadBorder active={!!file && !isUploading}>
+<Button type='submit' disabled={!file || isUploading}>
                 {isUploading ? (
                   <>
                     <Loader2 className='h-4 w-4 mr-2 animate-spin' />
@@ -227,6 +229,7 @@ export default function CounterSaleUploadForm() {
                   "Upload report"
                 )}
               </Button>
+</UploadBorder>
             </div>
           )}
         </form>

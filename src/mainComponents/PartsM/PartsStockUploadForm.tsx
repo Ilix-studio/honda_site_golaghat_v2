@@ -1,3 +1,4 @@
+import UploadBorder from "@/mainComponents/shared/UploadBorder";
 import { useRef, useState } from "react";
 import { celebrate } from "@/lib/celebrate";
 import { useNavigate } from "react-router-dom";
@@ -184,7 +185,8 @@ export default function PartsStockUploadForm({
             {/* Hidden once the upload lands — the result card below carries
                 "Upload another". An error leaves it in place to retry. */}
             {!isUploaded && (
-              <Button
+              <UploadBorder active={!!file && !isLoading}>
+<Button
                 onClick={handleUpload}
                 disabled={!file || isLoading}
                 className='bg-emerald-600 hover:bg-emerald-700'
@@ -200,6 +202,7 @@ export default function PartsStockUploadForm({
                   "Upload"
                 )}
               </Button>
+</UploadBorder>
             )}
             <button
               className='mx-auto mt-4 w-full bg-blue-900 text-white hover:bg-blue-700 rounded-2xl py-2 px-4 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
