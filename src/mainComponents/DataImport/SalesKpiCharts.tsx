@@ -47,8 +47,8 @@ export const GRANULARITIES: { value: Granularity; label: string }[] = [
   { value: "year", label: "Year" },
 ];
 
-export const inr = (value: number) =>
-  `₹${value.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+export const inr = (value: number | null | undefined) =>
+  `₹${(value ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
 /** Compact ₹ for axis ticks and bar labels — ₹1.2L / ₹3.4Cr — so axes stay narrow. */
 /** yyyy-mm-dd bucket key → "8 Oct" for daily chart axes and tooltips. */
@@ -58,7 +58,8 @@ export const formatDay = (value: unknown) =>
     month: "short",
   });
 
-export const compactInr = (value: number) => {
+export const compactInr = (input: number | null | undefined) => {
+  const value = input ?? 0;
   if (Math.abs(value) >= 1e7) return `₹${(value / 1e7).toFixed(1)}Cr`;
   if (Math.abs(value) >= 1e5) return `₹${(value / 1e5).toFixed(1)}L`;
   if (Math.abs(value) >= 1e3) return `₹${Math.round(value / 1e3)}k`;

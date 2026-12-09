@@ -37,6 +37,7 @@ import {
 } from "@/redux-store/slices/dashboardTabsSlice";
 import SalesReportKPIs from "./SalesReportKPIs";
 import ChallanReportKPIs from "./ChallanReportKPIs";
+import SalesRecordKPIs from "./SalesRecordKPIs";
 
 // ─── Shared chart shape ──────────────────────────────────────────────────────
 
@@ -361,7 +362,7 @@ export function ManualAssignDashboard() {
         }
         className='space-y-4'
       >
-        <TabsList className='inline-flex h-12 w-full md:w-auto bg-white/90 backdrop-blur-sm border border-gray-200 shadow-md rounded-xl p-1 gap-1'>
+        <TabsList className='inline-flex h-12 w-full md:w-auto bg-white/90 backdrop-blur-sm border border-gray-300 shadow-md rounded-xl p-1 gap-1'>
           <TabsTrigger
             value='ManualAssign'
             className='flex items-center gap-2 px-5 rounded-lg text-sm font-medium text-gray-500 transition-all duration-200 hover:text-blue-700 hover:bg-blue-50 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-md'
@@ -369,7 +370,6 @@ export function ManualAssignDashboard() {
             <Handshake className='h-4 w-4' />
             <span className='font-semibold'>ManualAssign</span>
           </TabsTrigger>
-
           <TabsTrigger
             value='CSVAssign'
             className='flex items-center gap-1.5 px-5 rounded-lg text-sm font-medium text-gray-500 transition-all duration-200 hover:text-gray-900 hover:bg-gray-50 data-[state=active]:bg-gray-900 data-[state=active]:text-white data-[state=active]:shadow-md'
@@ -381,6 +381,12 @@ export function ManualAssignDashboard() {
             className='flex items-center gap-1.5 px-5 rounded-lg text-sm font-medium text-gray-500 transition-all duration-200 hover:text-gray-900 hover:bg-gray-50 data-[state=active]:bg-gray-900 data-[state=active]:text-white data-[state=active]:shadow-md'
           >
             <span className='font-semibold'>Sales Report</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value='SalesRecord'
+            className='flex items-center gap-1.5 px-5 rounded-lg text-sm font-medium text-gray-500 transition-all duration-200 hover:text-gray-900 hover:bg-gray-50 data-[state=active]:bg-gray-900 data-[state=active]:text-white data-[state=active]:shadow-md'
+          >
+            <span className='font-semibold'>Sales Record</span>
           </TabsTrigger>
           <TabsTrigger
             value='ChallanReport'
@@ -409,6 +415,9 @@ export function ManualAssignDashboard() {
         </TabsContent>
         <TabsContent value='SalesReport' className='mt-2'>
           <SalesReportKPIs />
+        </TabsContent>
+        <TabsContent value='SalesRecord' className='mt-2'>
+          <SalesRecordKPIs />
         </TabsContent>
         <TabsContent value='ChallanReport' className='mt-2'>
           <ChallanReportKPIs />

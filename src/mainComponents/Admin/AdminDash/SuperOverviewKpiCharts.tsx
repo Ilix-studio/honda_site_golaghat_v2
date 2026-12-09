@@ -169,7 +169,11 @@ export const UPLOAD_OWNERSHIP: {
     role: "Part-Admin",
     scope: "Parts counter",
     color: REVENUE_FAMILIES.parts.color,
-    owns: ["Parts Stock Upload", "Part Delivery (CPTOS)", "Counter Sale Upload"],
+    owns: [
+      "Parts Stock Upload",
+      "Part Delivery (CPTOS)",
+      "Counter Sale Upload",
+    ],
   },
   {
     role: "Sales",
@@ -528,7 +532,7 @@ export default function SuperOverviewKpiCharts() {
           )}
         </CardContent>
       </Card>
-
+      <br />
       <WhatYouUpload />
     </div>
   );

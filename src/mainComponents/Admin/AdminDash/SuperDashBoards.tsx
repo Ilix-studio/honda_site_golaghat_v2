@@ -71,18 +71,20 @@ function ServiceDashboard() {
 // invoices may be uploaded by Part-Admin, Service-Admin or Super-Admin, but
 // the service data they produce is Service-Admin's.
 
-type OwnerRole = "BA" | "PA" | "SA";
+type OwnerRole = "BA" | "PA" | "SA" | "SL";
 
 const OWNER_ROLE_LABEL: Record<OwnerRole, string> = {
   BA: "Branch Admin",
   PA: "Parts Admin",
   SA: "Service Admin",
+  SL: "Sales Admin",
 };
 
 const OWNER_ROLE_STYLE: Record<OwnerRole, string> = {
   BA: "bg-purple-100 text-purple-700",
   PA: "bg-amber-100 text-amber-800",
   SA: "bg-green-100 text-green-700",
+  SL: "bg-sky-100 text-sky-700",
 };
 
 function TabRoleTag({ role }: { role: OwnerRole }) {

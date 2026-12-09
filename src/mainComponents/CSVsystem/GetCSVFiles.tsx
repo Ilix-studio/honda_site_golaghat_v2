@@ -171,12 +171,15 @@ const GetCSVFiles = ({ folderDate, batchId }: GetCSVFilesProps) => {
 
   const filteredStocks = useMemo(() => {
     if (!searchQuery) return batchFilteredStocks;
-    const query = searchQuery.toLowerCase();
+    // Spaces are ignored on both sides: frame/engine numbers are shown grouped
+    // ("ME4JK43 1HSW 020 563") in the sale form, so a pasted one never matched.
+    const squash = (v: string) => v.toLowerCase().replace(/\s+/g, "");
+    const query = squash(searchQuery);
     return batchFilteredStocks.filter(
       (stock) =>
-        stock.modelVariant.toLowerCase().includes(query) ||
-        stock.engineNumber.toLowerCase().includes(query) ||
-        stock.frameNumber.toLowerCase().includes(query)
+        squash(stock.modelVariant).includes(query) ||
+        squash(stock.engineNumber).includes(query) ||
+        squash(stock.frameNumber).includes(query)
     );
   }, [batchFilteredStocks, searchQuery]);
 

@@ -31,7 +31,13 @@ const ViewAllNotification = () => {
   const customerAuth = useSelector(selectCustomerAuth);
 
   const isCustomerView = customerAuth.isAuthenticated;
-  const hiddenRoles = new Set(["Branch-Admin", "Service-Admin", "Part-Admin"]);
+  const hiddenRoles = new Set([
+    "Branch-Admin",
+    "Service-Admin",
+    "Part-Admin",
+    "Sales",
+    "Finance",
+  ]);
 
   const notifications = useMemo(
     () =>

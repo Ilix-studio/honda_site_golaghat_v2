@@ -21,12 +21,14 @@ import { developerRoutes } from "@/config/MainRouteConfigs/developer.routes";
 // Minimal typing — SpeechRecognition isn't in TypeScript's DOM lib.
 interface RecognitionResult {
   isFinal: boolean;
-  0: { transcript: string };
+  length: number;
+  [index: number]: { transcript: string };
 }
 interface Recognition {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
+  maxAlternatives: number;
   onresult: ((e: { results: ArrayLike<RecognitionResult> }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -102,8 +104,17 @@ const VoiceNavigator = () => {
   }, []);
 
   const handleFinal = useCallback(
-    (transcript: string) => {
-      const result = matchVoiceCommand(transcript, routes, config?.dashboard);
+    (alternatives: string[]) => {
+      const transcript = alternatives[0];
+      // The engine's top guess is often slightly off: take the first
+      // alternative that resolves to a single page, else the first ambiguity.
+      const results = alternatives.map((a) =>
+        matchVoiceCommand(a, routes, config?.dashboard),
+      );
+      const result =
+        results.find((r) => r.kind === "match") ??
+        results.find((r) => r.kind === "ambiguous") ??
+        results[0];
       if (result.kind === "match") {
         setOptions([]);
         toast.success(`Opening ${result.route.label}`);
@@ -127,15 +138,21 @@ const VoiceNavigator = () => {
     recog.lang = "en-IN";
     recog.interimResults = true;
     recog.continuous = false;
+    recog.maxAlternatives = 5;
     setHeard("");
     setOptions([]);
 
-    let finalText = "";
+    let finalAlternatives: string[] = [];
     recog.onresult = (e) => {
       let text = "";
       for (let i = 0; i < e.results.length; i++) {
         text += e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalText = text;
+        if (e.results[i].isFinal) {
+          finalAlternatives = Array.from(
+            { length: e.results[i].length },
+            (_, j) => e.results[i][j].transcript,
+          ).filter((t) => t.trim());
+        }
       }
       setHeard(text);
     };
@@ -149,7 +166,7 @@ const VoiceNavigator = () => {
     recog.onend = () => {
       setListening(false);
       recogRef.current = null;
-      if (finalText.trim()) handleFinal(finalText);
+      if (finalAlternatives.length > 0) handleFinal(finalAlternatives);
     };
 
     recogRef.current = recog;

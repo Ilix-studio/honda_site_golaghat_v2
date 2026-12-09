@@ -122,6 +122,22 @@ export default function CustomerSignature({ formId, phone }: { formId: string; p
             </Button>
           </>
         )}
+        {import.meta.env.DEV && (
+          <Button
+            size='sm'
+            variant='ghost'
+            className='text-amber-700 hover:text-amber-800'
+            disabled={busy || !phone}
+            onClick={() =>
+              verify({ id: formId, devBypass: true })
+                .unwrap()
+                .then(() => toast.success("OTP bypassed (development)"))
+                .catch((e) => toast.error(errMsg(e, "Bypass failed")))
+            }
+          >
+            Bypass OTP (dev)
+          </Button>
+        )}
       </div>
       <div id={CONTAINER_ID} />
     </div>

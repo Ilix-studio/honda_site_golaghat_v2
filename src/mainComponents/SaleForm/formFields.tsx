@@ -16,6 +16,7 @@ export const TextField = ({
   error,
   className,
   readOnly,
+  disabled,
   min,
   max,
   format,
@@ -32,6 +33,7 @@ export const TextField = ({
   error?: string;
   className?: string;
   readOnly?: boolean;
+  disabled?: boolean;
   min?: string;
   max?: string;
   /** Display-only grouping (e.g. phone 4·3·3). `value` and `onChange` stay raw. */
@@ -41,6 +43,7 @@ export const TextField = ({
     <Label>{label}</Label>
     <Input
       readOnly={readOnly}
+      disabled={disabled}
       min={min}
       max={max}
       type={type}

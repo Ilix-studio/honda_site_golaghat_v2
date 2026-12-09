@@ -450,7 +450,7 @@ const ApplyLeave: React.FC<ApplyLeaveProps> = ({ dashboardPath }) => {
         <div className='max-w-lg mx-auto'>
           {/* Back button */}
           <button
-            onClick={() => navigate("/manager/dashboard")}
+            onClick={() => navigate(dashboardPath)}
             className='flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800
                      transition-colors mb-6'
           >

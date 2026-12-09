@@ -42,11 +42,18 @@ export interface SaleFormData {
     frame_no: string;
     engine_no: string;
   };
-  insurance: { insurance_1_plus_5_year: boolean; insurance_5_year: boolean };
+  insurance: {
+    insurance_1_plus_5_year: boolean;
+    insurance_5_year: boolean;
+    /** ₹, digits only (up to 7). */
+    insurance_price: string;
+  };
   registration: {
     registration: boolean;
     registration_no: string;
     application_no: string;
+    /** ₹, digits only (up to 7). */
+    registration_price: string;
   };
   membership: { ew: boolean; amc: boolean; joy_club: boolean; rsa: boolean };
   accessories: Record<(typeof ACCESSORY_KEYS)[number], boolean>;
@@ -132,8 +139,8 @@ export const emptySaleForm = (): SaleFormData => ({
     frame_no: "",
     engine_no: "",
   },
-  insurance: { insurance_1_plus_5_year: false, insurance_5_year: false },
-  registration: { registration: false, registration_no: "", application_no: "" },
+  insurance: { insurance_1_plus_5_year: false, insurance_5_year: false, insurance_price: "" },
+  registration: { registration: false, registration_no: "", application_no: "", registration_price: "" },
   membership: { ew: false, amc: false, joy_club: false, rsa: false },
   accessories: Object.fromEntries(ACCESSORY_KEYS.map((k) => [k, false])) as SaleFormData["accessories"],
   accessory_prices: Object.fromEntries(ACCESSORY_KEYS.map((k) => [k, ""])) as SaleFormData["accessory_prices"],
@@ -245,10 +252,12 @@ export const accessoryTotal = (lines: { price: string }[]): number =>
 
 export const formatRupees = (n: number): string => `₹${n.toLocaleString("en-IN")}`;
 
-/** Ex-showroom price + the plan of each ticked warranty / membership box +
- *  priced accessories. */
+/** Ex-showroom price + insurance + registration + the plan of each ticked
+ *  warranty / membership box + priced accessories. */
 export const calculatedTotal = (f: SaleFormData): number =>
   (Number(f.vehicle.ex_showroom_price) || 0) +
+  (Number(f.insurance?.insurance_price) || 0) +
+  (Number(f.registration?.registration_price) || 0) +
   (f.vas_plans ?? []).filter((p) => f.membership?.[p.key]).reduce((sum, p) => sum + (p.price || 0), 0) +
   accessoryTotal(accessoryLines(f));
 

@@ -192,12 +192,18 @@ const PaperForm = ({ f }: { f: SaleForm }) => {
             <span className='tl'>
               <Tick on={f.insurance.insurance_5_year} />5 Yr
             </span>
+            {f.insurance.insurance_price && (
+              <span className='v'>{formatRupees(Number(f.insurance.insurance_price))}</span>
+            )}
           </Row>
           <Row sn={16} label='REGISTRATION'>
             <span className='tl'>
               <Tick on={f.registration.registration} />
               YES
             </span>
+            {f.registration.registration_price && (
+              <span className='v'>{formatRupees(Number(f.registration.registration_price))}</span>
+            )}
           </Row>
           <Row sn={17} label='FRAME NO'>
             <Boxes value={formatFrame(v.frame_no)} n={17} />
@@ -310,6 +316,8 @@ const PaperForm = ({ f }: { f: SaleForm }) => {
             {!f.finance.total_price && (
               <span className='brk'>
                 Ex-showroom {formatRupees(Number(v.ex_showroom_price) || 0)}
+                {Number(f.insurance.insurance_price) > 0 && ` + Insurance ${formatRupees(Number(f.insurance.insurance_price))}`}
+                {Number(f.registration.registration_price) > 0 && ` + Registration ${formatRupees(Number(f.registration.registration_price))}`}
                 {plansTotal > 0 && ` + Plans ${formatRupees(plansTotal)}`}
                 {total > 0 && ` + Accessories ${formatRupees(total)}`}
               </span>

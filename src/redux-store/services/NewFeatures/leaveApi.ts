@@ -1,5 +1,5 @@
 // store/api/leaveApi.ts
-import { LeaveStatus, LeaveType } from "@/types/leave_types";
+import { ApplicantModel, LeaveStatus, LeaveType } from "@/types/leave_types";
 import { apiSlice } from "../apiSlice";
 
 // ─── Response Types ───────────────────────────────────────────────────────────
@@ -9,7 +9,7 @@ export interface LeaveApplication {
   applicantId:
     | string
     | { _id: string; name: string; email: string; applicationId: string };
-  applicantModel: "BranchManager" | "ServiceAdmin" | "Staff";
+  applicantModel: ApplicantModel;
   applicantRole: string;
   branch: string | { _id: string; branchName: string };
   leaveType: LeaveType;
