@@ -368,6 +368,7 @@ export default function PartsAdminDashboard() {
                 )}
               </CardContent>
             </Card>
+            <br />
             <WhatYouUpload />
           </TabsContent>
 

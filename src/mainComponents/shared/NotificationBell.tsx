@@ -39,7 +39,13 @@ const NotificationBell = () => {
     role,
     isCustomer: customerAuth.isAuthenticated && !!customerAuth.firebaseToken,
   });
-  const hiddenRoles = new Set(["Branch-Admin", "Service-Admin", "Part-Admin"]);
+  const hiddenRoles = new Set([
+    "Branch-Admin",
+    "Service-Admin",
+    "Part-Admin",
+    "Sales",
+    "Finance",
+  ]);
   const isCustomerView = customerAuth.isAuthenticated;
 
   const { data } = useGetNotificationsQuery(

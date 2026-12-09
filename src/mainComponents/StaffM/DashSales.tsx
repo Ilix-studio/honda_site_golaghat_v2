@@ -230,6 +230,7 @@ const DashSales = () => {
                 </div>
               </CardContent>
             </Card>
+            <br />
             <WhatYouUpload />
           </TabsContent>
 

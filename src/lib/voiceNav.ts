@@ -16,7 +16,7 @@ export type VoiceMatch =
 const STOP_WORDS = new Set([
   "open", "go", "to", "take", "me", "show", "the", "a", "an", "my", "page",
   "screen", "please", "navigate", "visit", "on", "for", "of", "and", "i",
-  "want", "see", "can", "you", "bring", "up", "now", "tab", "section",
+  "want", "see", "can", "view", "all", "list", "manage", "check", "you", "bring", "up", "now", "tab", "section",
 ]);
 
 // Words that mean "the landing page of my area".
@@ -31,12 +31,40 @@ const stem = (word: string) =>
     ? word.slice(0, -1)
     : word;
 
+// camelCase in a path ("viewStaff") is two spoken words.
 const words = (text: string) =>
   text
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, " ")
     .split(/[\s-]+/)
     .filter(Boolean);
+
+// Speech engines often mishear by a letter ("sell" / "sale", "bookin"), so long
+// words may differ by one edit (two for very long ones); short words must match.
+const editDistance = (a: string, b: string, max: number): number => {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(
+        prev[j] + 1,
+        cur[j - 1] + 1,
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+};
+
+const sameWord = (spoken: string, token: string) => {
+  if (spoken === token) return true;
+  const longest = Math.max(spoken.length, token.length);
+  if (Math.min(spoken.length, token.length) < 5) return false;
+  return editDistance(spoken, token, longest >= 9 ? 2 : 1) <= (longest >= 9 ? 2 : 1);
+};
 
 export const buildVoiceRoutes = (paths: string[]): VoiceRoute[] => {
   const seen = new Set<string>();
@@ -78,7 +106,7 @@ export const matchVoiceCommand = (
   // Every spoken word must appear in the route; the route with the fewest
   // words left over is the most specific hit.
   const hits = routes
-    .filter((r) => query.every((q) => r.tokens.includes(q)))
+    .filter((r) => query.every((q) => r.tokens.some((t) => sameWord(q, t))))
     .map((r) => ({ r, extra: r.tokens.length - query.length }))
     .sort((a, b) => a.extra - b.extra || a.r.path.length - b.r.path.length);
 

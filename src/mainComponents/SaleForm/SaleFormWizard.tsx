@@ -1,10 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Check, ChevronLeft, ChevronRight, Loader2, Plus, Save, Send, X } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  Plus,
+  Save,
+  Send,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { useAppSelector } from "@/hooks/redux";
 import { selectUser, selectUserRole } from "@/redux-store/slices/authSlice";
 import {
@@ -49,7 +64,10 @@ import { fireConfetti } from "@/lib/fireConfetti";
 
 const STEPS = [
   { title: "Customer", hint: "Application and customer details" },
-  { title: "Vehicle", hint: "Frame and engine no. first — the bike is filled in from stock" },
+  {
+    title: "Vehicle",
+    hint: "Frame and engine no. first — the bike is filled in from stock",
+  },
   { title: "Cover", hint: "Insurance, registration and membership" },
   { title: "Accessories", hint: "Fitted with the vehicle" },
   { title: "Payment", hint: "Finance, nominee and verification" },
@@ -76,7 +94,10 @@ const BACKDATE_DAYS = 10;
 /** Customers born before this are too old to be sold a bike. */
 const MIN_DOB = "1960-01-01";
 
-const formatErrors = (f: SaleFormData, savedDate?: string): Record<string, string> => {
+const formatErrors = (
+  f: SaleFormData,
+  savedDate?: string,
+): Record<string, string> => {
   const e: Record<string, string> = {};
   if (f.customer.date_of_birth && f.customer.date_of_birth > dayString())
     e.date_of_birth = "Date of birth cannot be in the future";
@@ -93,11 +114,25 @@ const formatErrors = (f: SaleFormData, savedDate?: string): Record<string, strin
     e.mobile_no = "Enter a valid 10-digit mobile number";
   if (f.customer.pin_code && f.customer.pin_code.length !== PIN_LEN)
     e.pin_code = "PIN code must be 6 digits";
-  if (f.vehicle.ex_showroom_price && !/^\d{1,7}$/.test(f.vehicle.ex_showroom_price))
+  if (
+    f.vehicle.ex_showroom_price &&
+    !/^\d{1,7}$/.test(f.vehicle.ex_showroom_price)
+  )
     e.ex_showroom_price = "Up to 7 digits, numbers only";
+  if (
+    f.insurance.insurance_price &&
+    !/^\d{1,7}$/.test(f.insurance.insurance_price)
+  )
+    e.insurance_price = "Up to 7 digits, numbers only";
+  if (
+    f.registration.registration_price &&
+    !/^\d{1,7}$/.test(f.registration.registration_price)
+  )
+    e.registration_price = "Up to 7 digits, numbers only";
   if (f.extra_accessories.some((a) => a.price && !a.name.trim()))
     e.extra_accessories = "Name the accessory that has a price";
-  if (f.vehicle.cc && !/^\d{2,4}$/.test(f.vehicle.cc)) e.cc = "Engine CC must be 2 to 4 digits";
+  if (f.vehicle.cc && !/^\d{2,4}$/.test(f.vehicle.cc))
+    e.cc = "Engine CC must be 2 to 4 digits";
   if (f.vehicle.frame_no && !FRAME_RX.test(f.vehicle.frame_no))
     e.frame_no = `Frame no. must be ${FRAME_LEN} letters/digits (no I, O or Q) — ${f.vehicle.frame_no.length}/${FRAME_LEN}`;
   if (f.vehicle.engine_no && !ENGINE_RX.test(f.vehicle.engine_no))
@@ -111,7 +146,9 @@ const hydrate = (src: Partial<SaleFormData>): SaleFormData => {
   const out: Record<string, unknown> = {};
   (Object.keys(base) as (keyof SaleFormData)[]).forEach((section) => {
     out[section] = Array.isArray(base[section])
-      ? Array.isArray(src[section]) ? src[section] : base[section]
+      ? Array.isArray(src[section])
+        ? src[section]
+        : base[section]
       : { ...base[section], ...(src[section] ?? {}) };
   });
   return out as unknown as SaleFormData;
@@ -154,8 +191,12 @@ const SaleFormWizard = () => {
   const key = draftKey(user?.id);
   // Only the "new" page restores a draft; editing loads from the server.
   const [draft] = useState(() => (id ? null : readDraft(key)));
-  const [form, setForm] = useState<SaleFormData>(() => (draft ? hydrate(draft.form) : emptySaleForm()));
-  const [step, setStep] = useState(() => Math.min(Math.max(draft?.step ?? 0, 0), STEPS.length - 1));
+  const [form, setForm] = useState<SaleFormData>(() =>
+    draft ? hydrate(draft.form) : emptySaleForm(),
+  );
+  const [step, setStep] = useState(() =>
+    Math.min(Math.max(draft?.step ?? 0, 0), STEPS.length - 1),
+  );
   const [formId, setFormId] = useState<string | undefined>(id ?? draft?.formId);
   // While Sales is typing in the Total price box it shows exactly what they typed (even empty);
   // an empty box only falls back to the calculated total once they leave it.
@@ -167,7 +208,9 @@ const SaleFormWizard = () => {
   const options = optionsData?.data;
   const canRemoveOptions = role === "Branch-Admin";
 
-  const { data, isLoading: isLoadingForm } = useGetSaleFormQuery(id!, { skip: !id });
+  const { data, isLoading: isLoadingForm } = useGetSaleFormQuery(id!, {
+    skip: !id,
+  });
   const [createForm, { isLoading: isCreating }] = useCreateSaleFormMutation();
   const [updateForm, { isLoading: isUpdating }] = useUpdateSaleFormMutation();
   const [submitForm, { isLoading: isSubmitting }] = useSubmitSaleFormMutation();
@@ -188,7 +231,10 @@ const SaleFormWizard = () => {
     const t = setTimeout(() => {
       if (finished.current) return;
       try {
-        sessionStorage.setItem(key, JSON.stringify({ form, step, formId } satisfies StoredDraft));
+        sessionStorage.setItem(
+          key,
+          JSON.stringify({ form, step, formId } satisfies StoredDraft),
+        );
       } catch {
         /* storage unavailable — the form just won't survive a reload */
       }
@@ -206,17 +252,31 @@ const SaleFormWizard = () => {
     }
   };
 
-  const errors = useMemo(() => formatErrors(form, savedDate), [form, savedDate]);
-  const missing = SUBMIT_REQUIRED.filter((r) => !r.get(form).trim()).map((r) => r.label);
+  const errors = useMemo(
+    () => formatErrors(form, savedDate),
+    [form, savedDate],
+  );
+  const missing = SUBMIT_REQUIRED.filter((r) => !r.get(form).trim()).map(
+    (r) => r.label,
+  );
 
-  const set = <S extends keyof SaleFormData>(section: S, patch: Partial<SaleFormData[S]>) =>
-    setForm((f) => ({ ...f, [section]: { ...f[section], ...patch } }));
+  const set = <S extends keyof SaleFormData>(
+    section: S,
+    patch: Partial<SaleFormData[S]>,
+  ) => setForm((f) => ({ ...f, [section]: { ...f[section], ...patch } }));
 
   // Autofill from dealer stock once a complete frame/engine no. is typed.
   const [lookupStock] = useLazyGetStockLookupQuery();
-  const [stockHint, setStockHint] = useState<{ ok: boolean; text: string } | null>(null);
-  const frameKey = FRAME_RX.test(form.vehicle.frame_no) ? form.vehicle.frame_no : "";
-  const engineKey = ENGINE_RX.test(form.vehicle.engine_no) ? form.vehicle.engine_no : "";
+  const [stockHint, setStockHint] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+  const frameKey = FRAME_RX.test(form.vehicle.frame_no)
+    ? form.vehicle.frame_no
+    : "";
+  const engineKey = ENGINE_RX.test(form.vehicle.engine_no)
+    ? form.vehicle.engine_no
+    : "";
   useEffect(() => {
     if (!frameKey && !engineKey) {
       setStockHint(null);
@@ -225,11 +285,17 @@ const SaleFormWizard = () => {
     let stale = false;
     const t = setTimeout(async () => {
       try {
-        const res = await lookupStock({ frame: frameKey, engine: engineKey }, true).unwrap();
+        const res = await lookupStock(
+          { frame: frameKey, engine: engineKey },
+          true,
+        ).unwrap();
         if (stale) return;
         const r = res.data;
         if (!r.found) {
-          setStockHint({ ok: false, text: "Not found in stock — enter the vehicle details manually" });
+          setStockHint({
+            ok: false,
+            text: "Not found in stock — enter the vehicle details manually",
+          });
           return;
         }
         // Stock is the source of truth for a matched bike: fill what it knows
@@ -254,7 +320,10 @@ const SaleFormWizard = () => {
           r.otherBranch
             ? { ok: false, text: "This bike is in another branch's stock" }
             : r.status !== "Available" && r.status !== "Reserved"
-              ? { ok: false, text: `This bike is already marked ${r.status} in stock` }
+              ? {
+                  ok: false,
+                  text: `This bike is already marked ${r.status} in stock`,
+                }
               : {
                   ok: true,
                   text: `Matched in stock — filled in ${[r.model, r.type, r.colour].filter(Boolean).join(", ")}${r.price ? ` · ₹${Number(r.price).toLocaleString("en-IN")}` : ""}. You can still edit them.`,
@@ -270,7 +339,10 @@ const SaleFormWizard = () => {
     };
   }, [frameKey, engineKey, lookupStock]);
 
-  const locked = data?.data && !["DRAFT", "RETURNED"].includes(data.data.status) && role === "Sales";
+  const locked =
+    data?.data &&
+    !["DRAFT", "RETURNED"].includes(data.data.status) &&
+    role === "Sales";
 
   /** Persists the form; returns its id, or null when the save failed. */
   const save = async (): Promise<string | null> => {
@@ -286,7 +358,9 @@ const SaleFormWizard = () => {
       const res = await createForm(form).unwrap();
       setFormId(res.data._id);
       setLoadedFor(res.data._id);
-      set("application", { application_no: res.data.application?.application_no ?? "" });
+      set("application", {
+        application_no: res.data.application?.application_no ?? "",
+      });
       return res.data._id;
     } catch (err) {
       toast.error(errMsg(err, "Could not save the form"));
@@ -333,8 +407,13 @@ const SaleFormWizard = () => {
       <div className='container px-4 py-10 max-w-2xl'>
         <Card>
           <CardContent className='p-6 space-y-3'>
-            <p className='font-medium'>This form is with Finance and can no longer be edited.</p>
-            <Button variant='outline' onClick={() => navigate(`${basePath}/${id}`)}>
+            <p className='font-medium'>
+              This form is with Finance and can no longer be edited.
+            </p>
+            <Button
+              variant='outline'
+              onClick={() => navigate(`${basePath}/${id}`)}
+            >
               View form
             </Button>
           </CardContent>
@@ -389,22 +468,39 @@ const SaleFormWizard = () => {
                 inputMode='numeric'
                 aria-label='Total price'
                 className='w-28 rounded-md border border-gray-200 px-2 py-1 text-right text-base font-semibold tabular-nums'
-                value={totalFocused ? form.finance.total_price : form.finance.total_price || String(calculatedTotal(form))}
+                value={
+                  totalFocused
+                    ? form.finance.total_price
+                    : form.finance.total_price || String(calculatedTotal(form))
+                }
                 onFocus={(e) => {
                   setTotalFocused(true);
-                  if (!form.finance.total_price) set("finance", { total_price: String(calculatedTotal(form)) });
+                  if (!form.finance.total_price)
+                    set("finance", {
+                      total_price: String(calculatedTotal(form)),
+                    });
                   e.target.select();
                 }}
                 onBlur={() => {
                   setTotalFocused(false);
-                  if (Number(form.finance.total_price) === calculatedTotal(form)) set("finance", { total_price: "" });
+                  if (
+                    Number(form.finance.total_price) === calculatedTotal(form)
+                  )
+                    set("finance", { total_price: "" });
                 }}
-                onChange={(e) => set("finance", { total_price: onlyDigits(e.target.value, 8) })}
+                onChange={(e) =>
+                  set("finance", { total_price: onlyDigits(e.target.value, 8) })
+                }
               />
             </div>
             <p className='text-[11px] text-gray-500'>
-              {form.finance.total_price && Number(form.finance.total_price) !== calculatedTotal(form) ? (
-                <button type='button' className='underline' onClick={() => set("finance", { total_price: "" })}>
+              {form.finance.total_price &&
+              Number(form.finance.total_price) !== calculatedTotal(form) ? (
+                <button
+                  type='button'
+                  className='underline'
+                  onClick={() => set("finance", { total_price: "" })}
+                >
                   Edited · reset to {formatRupees(calculatedTotal(form))}
                 </button>
               ) : (
@@ -419,7 +515,7 @@ const SaleFormWizard = () => {
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                 <TextField
                   label='Application no.'
-                  readOnly
+                  disabled
                   placeholder='Assigned when you save'
                   value={form.application.application_no}
                   onChange={() => undefined}
@@ -463,10 +559,36 @@ const SaleFormWizard = () => {
                 />
               </div>
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                <TextField label='Village / Town' uppercase value={customer.village_town} onChange={(v) => set("customer", { village_town: v })} />
-                <TextField label='Post office' uppercase value={customer.post_office} onChange={(v) => set("customer", { post_office: v })} />
-                <OptionField label='Police station' field='police_station' uppercase options={options} canRemove={canRemoveOptions} value={customer.police_station} onChange={(v) => set("customer", { police_station: v })} />
-                <OptionField label='District' field='district' uppercase options={options} canRemove={canRemoveOptions} value={customer.district} onChange={(v) => set("customer", { district: v })} />
+                <TextField
+                  label='Village / Town'
+                  uppercase
+                  value={customer.village_town}
+                  onChange={(v) => set("customer", { village_town: v })}
+                />
+                <TextField
+                  label='Post office'
+                  uppercase
+                  value={customer.post_office}
+                  onChange={(v) => set("customer", { post_office: v })}
+                />
+                <OptionField
+                  label='Police station'
+                  field='police_station'
+                  uppercase
+                  options={options}
+                  canRemove={canRemoveOptions}
+                  value={customer.police_station}
+                  onChange={(v) => set("customer", { police_station: v })}
+                />
+                <OptionField
+                  label='District'
+                  field='district'
+                  uppercase
+                  options={options}
+                  canRemove={canRemoveOptions}
+                  value={customer.district}
+                  onChange={(v) => set("customer", { district: v })}
+                />
                 <OptionField
                   label='PIN code'
                   field='pin_code'
@@ -485,9 +607,19 @@ const SaleFormWizard = () => {
                   format={formatPhone}
                   value={customer.mobile_no}
                   error={errors.mobile_no}
-                  onChange={(v) => set("customer", { mobile_no: onlyDigits(v, PHONE_LEN) })}
+                  onChange={(v) =>
+                    set("customer", { mobile_no: onlyDigits(v, PHONE_LEN) })
+                  }
                 />
-                <TextField label='Date of birth' type='date' min={MIN_DOB} max={dayString()} error={errors.date_of_birth} value={customer.date_of_birth} onChange={(v) => set("customer", { date_of_birth: v })} />
+                <TextField
+                  label='Date of birth'
+                  type='date'
+                  min={MIN_DOB}
+                  max={dayString()}
+                  error={errors.date_of_birth}
+                  value={customer.date_of_birth}
+                  onChange={(v) => set("customer", { date_of_birth: v })}
+                />
               </div>
             </>
           )}
@@ -501,7 +633,9 @@ const SaleFormWizard = () => {
                 format={formatFrame}
                 value={vehicle.frame_no}
                 error={errors.frame_no}
-                onChange={(v) => set("vehicle", { frame_no: onlyAlnumUpper(v, FRAME_LEN) })}
+                onChange={(v) =>
+                  set("vehicle", { frame_no: onlyAlnumUpper(v, FRAME_LEN) })
+                }
               />
               <TextField
                 label='Engine no.'
@@ -510,26 +644,73 @@ const SaleFormWizard = () => {
                 format={formatEngine}
                 value={vehicle.engine_no}
                 error={errors.engine_no}
-                onChange={(v) => set("vehicle", { engine_no: onlyAlnumUpper(v, ENGINE_MAX) })}
+                onChange={(v) =>
+                  set("vehicle", { engine_no: onlyAlnumUpper(v, ENGINE_MAX) })
+                }
               />
               {stockHint && (
-                <p className={`sm:col-span-2 text-sm ${stockHint.ok ? "text-green-600" : "text-amber-600"}`}>
+                <p
+                  className={`sm:col-span-2 text-sm ${stockHint.ok ? "text-green-600" : "text-amber-600"}`}
+                >
                   {stockHint.text}
                 </p>
               )}
-              <OptionField label='Model' field='model' uppercase options={options} canRemove={canRemoveOptions} value={vehicle.model} onChange={(v) => set("vehicle", { model: v })} />
-              <OptionField label='Type' field='type' uppercase options={options} canRemove={canRemoveOptions} value={vehicle.type} onChange={(v) => set("vehicle", { type: v })} />
-              <OptionField label='Colour' field='colour' uppercase options={options} canRemove={canRemoveOptions} value={vehicle.colour} onChange={(v) => set("vehicle", { colour: v })} />
+              <OptionField
+                label='Model'
+                field='model'
+                uppercase
+                options={options}
+                canRemove={canRemoveOptions}
+                value={vehicle.model}
+                onChange={(v) => set("vehicle", { model: v })}
+              />
+              <OptionField
+                label='Type'
+                field='type'
+                uppercase
+                options={options}
+                canRemove={canRemoveOptions}
+                value={vehicle.type}
+                onChange={(v) => set("vehicle", { type: v })}
+              />
+              <OptionField
+                label='Colour'
+                field='colour'
+                uppercase
+                options={options}
+                canRemove={canRemoveOptions}
+                value={vehicle.colour}
+                onChange={(v) => set("vehicle", { colour: v })}
+              />
               <TextField
                 label='Price (ex-showroom)'
                 inputMode='numeric'
                 value={vehicle.ex_showroom_price}
                 error={errors.ex_showroom_price}
-                onChange={(v) => set("vehicle", { ex_showroom_price: onlyDigits(v, PRICE_MAX_DIGITS) })}
+                onChange={(v) =>
+                  set("vehicle", {
+                    ex_showroom_price: onlyDigits(v, PRICE_MAX_DIGITS),
+                  })
+                }
               />
-              <TextField label='Key no.' uppercase value={vehicle.key_no} onChange={(v) => set("vehicle", { key_no: v })} />
-              <TextField label='Battery no.' uppercase value={vehicle.battery_no} onChange={(v) => set("vehicle", { battery_no: v })} />
-              <TextField label='Booklet no.' uppercase value={vehicle.booklet_no} onChange={(v) => set("vehicle", { booklet_no: v })} />
+              <TextField
+                label='Key no.'
+                uppercase
+                value={vehicle.key_no}
+                onChange={(v) => set("vehicle", { key_no: v })}
+              />
+              <TextField
+                label='Battery no.'
+                uppercase
+                value={vehicle.battery_no}
+                onChange={(v) => set("vehicle", { battery_no: v })}
+              />
+              <TextField
+                label='Booklet no.'
+                uppercase
+                value={vehicle.booklet_no}
+                onChange={(v) => set("vehicle", { booklet_no: v })}
+              />
               <TextField
                 label='Engine CC'
                 inputMode='numeric'
@@ -546,25 +727,77 @@ const SaleFormWizard = () => {
               <section className='space-y-2'>
                 <h3 className='text-sm font-semibold'>Insurance</h3>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
-                  <CheckField label='1 + 5 year' checked={form.insurance.insurance_1_plus_5_year} onChange={(v) => set("insurance", { insurance_1_plus_5_year: v })} />
-                  <CheckField label='5 year' checked={form.insurance.insurance_5_year} onChange={(v) => set("insurance", { insurance_5_year: v })} />
+                  <CheckField
+                    label='1 + 5 year'
+                    checked={form.insurance.insurance_1_plus_5_year}
+                    onChange={(v) =>
+                      set("insurance", { insurance_1_plus_5_year: v })
+                    }
+                  />
+                  <CheckField
+                    label='5 year'
+                    checked={form.insurance.insurance_5_year}
+                    onChange={(v) => set("insurance", { insurance_5_year: v })}
+                  />
                 </div>
+                <TextField
+                  label='Insurance price (₹)'
+                  inputMode='numeric'
+                  value={form.insurance.insurance_price}
+                  error={errors.insurance_price}
+                  onChange={(v) =>
+                    set("insurance", {
+                      insurance_price: onlyDigits(v, PRICE_MAX_DIGITS),
+                    })
+                  }
+                />
               </section>
               <section className='space-y-2'>
                 <h3 className='text-sm font-semibold'>Registration</h3>
-                <CheckField label='Registration required' checked={form.registration.registration} onChange={(v) => set("registration", { registration: v })} />
+                <CheckField
+                  label='Registration required'
+                  checked={form.registration.registration}
+                  onChange={(v) => set("registration", { registration: v })}
+                />
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                  <TextField label='Reg. no.' uppercase value={form.registration.registration_no} onChange={(v) => set("registration", { registration_no: v })} />
-                  <TextField label='A. no.' uppercase value={form.registration.application_no} onChange={(v) => set("registration", { application_no: v })} />
+                  <TextField
+                    label='Reg. no.'
+                    uppercase
+                    value={form.registration.registration_no}
+                    onChange={(v) =>
+                      set("registration", { registration_no: v })
+                    }
+                  />
+                  <TextField
+                    label='Registration application no. or A. No.'
+                    uppercase
+                    value={form.registration.application_no}
+                    onChange={(v) => set("registration", { application_no: v })}
+                  />
                 </div>
+                <TextField
+                  label='Registration price (₹)'
+                  inputMode='numeric'
+                  value={form.registration.registration_price}
+                  error={errors.registration_price}
+                  onChange={(v) =>
+                    set("registration", {
+                      registration_price: onlyDigits(v, PRICE_MAX_DIGITS),
+                    })
+                  }
+                />
               </section>
               <section className='space-y-2'>
-                <h3 className='text-sm font-semibold'>Warranty and membership</h3>
+                <h3 className='text-sm font-semibold'>
+                  Warranty and membership
+                </h3>
                 <MembershipPicker
                   membership={form.membership}
                   plans={form.vas_plans}
                   cc={form.vehicle.cc}
-                  onChange={(membership, vas_plans) => setForm((f) => ({ ...f, membership, vas_plans }))}
+                  onChange={(membership, vas_plans) =>
+                    setForm((f) => ({ ...f, membership, vas_plans }))
+                  }
                 />
               </section>
             </>
@@ -593,7 +826,12 @@ const SaleFormWizard = () => {
                         placeholder='₹ price'
                         value={form.accessory_prices[k]}
                         onChange={(e) =>
-                          set("accessory_prices", { [k]: onlyDigits(e.target.value, ACCESSORY_PRICE_MAX_DIGITS) })
+                          set("accessory_prices", {
+                            [k]: onlyDigits(
+                              e.target.value,
+                              ACCESSORY_PRICE_MAX_DIGITS,
+                            ),
+                          })
                         }
                       />
                     )}
@@ -615,7 +853,9 @@ const SaleFormWizard = () => {
                         setForm((f) => ({
                           ...f,
                           extra_accessories: f.extra_accessories.map((x, j) =>
-                            j === i ? { ...x, name: e.target.value.toUpperCase() } : x,
+                            j === i
+                              ? { ...x, name: e.target.value.toUpperCase() }
+                              : x,
                           ),
                         }))
                       }
@@ -630,7 +870,15 @@ const SaleFormWizard = () => {
                         setForm((f) => ({
                           ...f,
                           extra_accessories: f.extra_accessories.map((x, j) =>
-                            j === i ? { ...x, price: onlyDigits(e.target.value, ACCESSORY_PRICE_MAX_DIGITS) } : x,
+                            j === i
+                              ? {
+                                  ...x,
+                                  price: onlyDigits(
+                                    e.target.value,
+                                    ACCESSORY_PRICE_MAX_DIGITS,
+                                  ),
+                                }
+                              : x,
                           ),
                         }))
                       }
@@ -641,21 +889,36 @@ const SaleFormWizard = () => {
                       size='icon'
                       aria-label='Remove accessory'
                       onClick={() =>
-                        setForm((f) => ({ ...f, extra_accessories: f.extra_accessories.filter((_, j) => j !== i) }))
+                        setForm((f) => ({
+                          ...f,
+                          extra_accessories: f.extra_accessories.filter(
+                            (_, j) => j !== i,
+                          ),
+                        }))
                       }
                     >
                       <X className='h-4 w-4' />
                     </Button>
                   </div>
                 ))}
-                {errors.extra_accessories && <p className='text-xs text-red-600'>{errors.extra_accessories}</p>}
+                {errors.extra_accessories && (
+                  <p className='text-xs text-red-600'>
+                    {errors.extra_accessories}
+                  </p>
+                )}
                 {form.extra_accessories.length < 10 && (
                   <Button
                     type='button'
                     variant='outline'
                     size='sm'
                     onClick={() =>
-                      setForm((f) => ({ ...f, extra_accessories: [...f.extra_accessories, { name: "", price: "" }] }))
+                      setForm((f) => ({
+                        ...f,
+                        extra_accessories: [
+                          ...f.extra_accessories,
+                          { name: "", price: "" },
+                        ],
+                      }))
                     }
                   >
                     <Plus className='mr-1 h-3.5 w-3.5' /> Add accessory
@@ -666,7 +929,9 @@ const SaleFormWizard = () => {
               {accessoryTotal(accessoryLines(form)) > 0 && (
                 <p className='flex justify-between rounded-lg border bg-gray-50 px-3 py-2 text-sm font-medium'>
                   <span>Accessories total</span>
-                  <span>{formatRupees(accessoryTotal(accessoryLines(form)))}</span>
+                  <span>
+                    {formatRupees(accessoryTotal(accessoryLines(form)))}
+                  </span>
                 </p>
               )}
             </div>
@@ -677,29 +942,91 @@ const SaleFormWizard = () => {
               <section className='space-y-3'>
                 <h3 className='text-sm font-semibold'>Finance and payment</h3>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                  <SelectField label='Finance / Cash' value={form.finance.finance_or_cash} options={["Finance", "Cash"]} onChange={(v) => set("finance", v === "Cash" ? { finance_or_cash: v, financer_name: "" } : { finance_or_cash: v })} />
+                  <SelectField
+                    label='Finance / Cash'
+                    value={form.finance.finance_or_cash}
+                    options={["Finance", "Cash"]}
+                    onChange={(v) =>
+                      set(
+                        "finance",
+                        v === "Cash"
+                          ? { finance_or_cash: v, financer_name: "" }
+                          : { finance_or_cash: v },
+                      )
+                    }
+                  />
                   {form.finance.finance_or_cash !== "Cash" && (
-                    <OptionField label='Financer name' field='financer_name' uppercase options={options} canRemove={canRemoveOptions} value={form.finance.financer_name} onChange={(v) => set("finance", { financer_name: v })} />
+                    <OptionField
+                      label='Financer name'
+                      field='financer_name'
+                      uppercase
+                      options={options}
+                      canRemove={canRemoveOptions}
+                      value={form.finance.financer_name}
+                      onChange={(v) => set("finance", { financer_name: v })}
+                    />
                   )}
-                  <TextField label='Mode of payment' uppercase value={form.finance.mode_of_payment} onChange={(v) => set("finance", { mode_of_payment: v })} />
+                  <TextField
+                    label='Mode of payment'
+                    uppercase
+                    value={form.finance.mode_of_payment}
+                    onChange={(v) => set("finance", { mode_of_payment: v })}
+                  />
                 </div>
               </section>
               <section className='space-y-3'>
                 <h3 className='text-sm font-semibold'>Nominee</h3>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                  <TextField label='Nominee' uppercase value={form.nominee.name} onChange={(v) => set("nominee", { name: v })} />
-                  <TextField label='Relation' uppercase value={form.nominee.relation} onChange={(v) => set("nominee", { relation: v })} />
+                  <TextField
+                    label='Nominee'
+                    uppercase
+                    value={form.nominee.name}
+                    onChange={(v) => set("nominee", { name: v })}
+                  />
+                  <TextField
+                    label='Relation'
+                    uppercase
+                    value={form.nominee.relation}
+                    onChange={(v) => set("nominee", { relation: v })}
+                  />
                 </div>
               </section>
               <section className='space-y-3'>
                 <h3 className='text-sm font-semibold'>Verification</h3>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                  <TextField label='PDI' uppercase value={form.verification.pdi} onChange={(v) => set("verification", { pdi: v })} />
-                  <OptionField label="Executive's name" field='executive_name' uppercase options={options} canRemove={canRemoveOptions} value={form.verification.executive_name} onChange={(v) => set("verification", { executive_name: v })} />
-                  <TextField label='Customer signature (name)' value={form.verification.customer_signature} onChange={(v) => set("verification", { customer_signature: v })} />
-                  <TextField label='DSE signature (name)' value={form.verification.dse_signature} onChange={(v) => set("verification", { dse_signature: v })} />
+                  <TextField
+                    label='PDI'
+                    uppercase
+                    value={form.verification.pdi}
+                    onChange={(v) => set("verification", { pdi: v })}
+                  />
+                  <OptionField
+                    label="Executive's name"
+                    field='executive_name'
+                    uppercase
+                    options={options}
+                    canRemove={canRemoveOptions}
+                    value={form.verification.executive_name}
+                    onChange={(v) => set("verification", { executive_name: v })}
+                  />
+                  <TextField
+                    label='Customer signature (name)'
+                    value={form.verification.customer_signature}
+                    onChange={(v) =>
+                      set("verification", { customer_signature: v })
+                    }
+                  />
+                  <TextField
+                    label='DSE signature (name)'
+                    value={form.verification.dse_signature}
+                    onChange={(v) => set("verification", { dse_signature: v })}
+                  />
                 </div>
-                <CheckField label='Consent for R.S.A' checked={form.verification.rsa_consent} onChange={(v) => set("verification", { rsa_consent: v })} />
+                <CheckField
+                  label='Consent for R.S.A'
+                  checked={form.verification.rsa_consent}
+                  onChange={(v) => set("verification", { rsa_consent: v })}
+                />
               </section>
             </>
           )}
@@ -709,30 +1036,76 @@ const SaleFormWizard = () => {
               <dl className='grid grid-cols-2 gap-x-4 gap-y-2'>
                 <Row k='Application no.' v={form.application.application_no} />
                 <Row k='Date' v={form.application.date} />
-                <Row k='Customer' v={[customer.title, customer.name].filter(Boolean).join(" ")} />
+                <Row
+                  k='Customer'
+                  v={[customer.title, customer.name].filter(Boolean).join(" ")}
+                />
                 <Row k='Mobile' v={formatPhone(customer.mobile_no)} />
-                <Row k='Vehicle' v={[vehicle.model, vehicle.type, vehicle.colour].filter(Boolean).join(" · ")} />
+                <Row
+                  k='Vehicle'
+                  v={[vehicle.model, vehicle.type, vehicle.colour]
+                    .filter(Boolean)
+                    .join(" · ")}
+                />
                 <Row k='Frame no.' v={formatFrame(vehicle.frame_no)} />
                 <Row k='Engine no.' v={formatEngine(vehicle.engine_no)} />
-                <Row k='Ex-showroom' v={vehicle.ex_showroom_price ? `₹${vehicle.ex_showroom_price}` : ""} />
+                <Row
+                  k='Ex-showroom'
+                  v={
+                    vehicle.ex_showroom_price
+                      ? `₹${vehicle.ex_showroom_price}`
+                      : ""
+                  }
+                />
+                <Row
+                  k='Insurance'
+                  v={
+                    form.insurance.insurance_price
+                      ? `₹${form.insurance.insurance_price}`
+                      : ""
+                  }
+                />
+                <Row
+                  k='Registration'
+                  v={
+                    form.registration.registration_price
+                      ? `₹${form.registration.registration_price}`
+                      : ""
+                  }
+                />
                 <Row k='Finance / Cash' v={form.finance.finance_or_cash} />
-                {form.finance.finance_or_cash !== "Cash" && <Row k='Financer' v={form.finance.financer_name} />}
+                {form.finance.finance_or_cash !== "Cash" && (
+                  <Row k='Financer' v={form.finance.financer_name} />
+                )}
                 <Row k='Total price' v={formatRupees(saleTotal(form))} />
                 <Row
                   k='Accessories'
                   v={accessoryLines(form)
-                    .map((a) => (a.price ? `${a.name} ${formatRupees(Number(a.price))}` : a.name))
+                    .map((a) =>
+                      a.price
+                        ? `${a.name} ${formatRupees(Number(a.price))}`
+                        : a.name,
+                    )
                     .join(", ")}
                 />
-                <Row k='Accessories total' v={accessoryTotal(accessoryLines(form)) ? formatRupees(accessoryTotal(accessoryLines(form))) : ""} />
+                <Row
+                  k='Accessories total'
+                  v={
+                    accessoryTotal(accessoryLines(form))
+                      ? formatRupees(accessoryTotal(accessoryLines(form)))
+                      : ""
+                  }
+                />
               </dl>
               {missing.length > 0 ? (
                 <p className='rounded-lg bg-red-50 border border-red-200 text-red-700 px-3 py-2'>
-                  Needed before you can submit: {missing.join(", ")}. You can still save a draft.
+                  Needed before you can submit: {missing.join(", ")}. You can
+                  still save a draft.
                 </p>
               ) : (
                 <p className='rounded-lg bg-gray-50 border border-gray-200 px-3 py-2'>
-                  Submitting sends this form to Finance for the final check and down payment.
+                  Submitting sends this form to Finance for the final check and
+                  down payment.
                 </p>
               )}
             </div>
@@ -742,19 +1115,31 @@ const SaleFormWizard = () => {
 
       {/* Footer actions */}
       <div className='flex flex-wrap items-center justify-between gap-2 mt-4'>
-        <Button variant='outline' disabled={step === 0 || busy} onClick={() => setStep((s) => s - 1)}>
+        <Button
+          variant='outline'
+          disabled={step === 0 || busy}
+          onClick={() => setStep((s) => s - 1)}
+        >
           <ChevronLeft className='h-4 w-4' /> Back
         </Button>
         <div className='flex items-center gap-2'>
           <Button variant='outline' disabled={busy} onClick={handleSaveDraft}>
-            {busy ? <Loader2 className='h-4 w-4 animate-spin' /> : <Save className='h-4 w-4' />} Save draft
+            {busy ? (
+              <Loader2 className='h-4 w-4 animate-spin' />
+            ) : (
+              <Save className='h-4 w-4' />
+            )}{" "}
+            Save draft
           </Button>
           {step < STEPS.length - 1 ? (
             <Button disabled={busy} onClick={() => setStep((s) => s + 1)}>
               Next <ChevronRight className='h-4 w-4' />
             </Button>
           ) : (
-            <Button disabled={busy || missing.length > 0} onClick={handleSubmit}>
+            <Button
+              disabled={busy || missing.length > 0}
+              onClick={handleSubmit}
+            >
               <Send className='h-4 w-4' /> Submit to Finance
             </Button>
           )}
@@ -767,7 +1152,9 @@ const SaleFormWizard = () => {
 const Row = ({ k, v }: { k: string; v: string }) => (
   <div>
     <dt className='text-xs text-gray-500'>{k}</dt>
-    <dd className='font-medium'>{v || <span className='text-gray-400'>—</span>}</dd>
+    <dd className='font-medium'>
+      {v || <span className='text-gray-400'>—</span>}
+    </dd>
   </div>
 );
 

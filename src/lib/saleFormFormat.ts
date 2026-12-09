@@ -37,3 +37,10 @@ export const formatEngine = (raw: string) => group(raw, [5, 3, 5]);
 
 export const FRAME_RX = /^[A-HJ-NPR-Z0-9]{17}$/;
 export const ENGINE_RX = /^([A-Z0-9]{13}|[A-Z0-9]{15})$/;
+
+/** Indian digit grouping for a typed amount ("1234567.5" → "12,34,567.5"); keeps a trailing dot while typing. */
+export const formatAmount = (raw: string) => {
+  const [int = "", dec] = raw.split(".");
+  const grouped = int.replace(/\B(?=(\d{2})*\d{3}$)/g, ",");
+  return dec === undefined ? grouped : `${grouped}.${dec}`;
+};

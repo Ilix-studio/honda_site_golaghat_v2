@@ -37,7 +37,7 @@ const CUSTOMER_ACTIONS: { label: string; detail: string }[] = [
 
 const WhatYouUpload = () => {
   return (
-    <div>
+    <>
       <Card>
         <CardHeader>
           <CardTitle className='text-base'>Who Uploads What</CardTitle>
@@ -195,7 +195,7 @@ const WhatYouUpload = () => {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </>
   );
 };
 

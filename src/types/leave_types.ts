@@ -4,7 +4,7 @@
 
 export type LeaveType = "Sick" | "Casual";
 export type LeaveStatus = "Pending" | "Approved" | "Rejected" | "Cancelled";
-export type ApplicantModel = "BranchManager" | "ServiceAdmin" | "Staff";
+export type ApplicantModel = "BranchManager" | "ServiceAdmin" | "PartAdmin" | "Staff" | "Finance";
 
 export const LEAVE_LIMITS = {
   Sick: 12,

@@ -77,7 +77,7 @@ const BranchQueries = () => {
       action: { label: "View Branches", href: "/admin/branches" },
     },
     {
-      title: "Add Admin. Roles",
+      title: "Create Admin Users",
       value: adminRolesCount,
       icon: Users,
       loading: adminRolesLoading,

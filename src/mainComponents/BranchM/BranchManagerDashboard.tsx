@@ -32,7 +32,10 @@ import {
   setActiveTab,
 } from "../../redux-store/slices/dashboardTabsSlice";
 
-import { GradientCard, type GradientCardProps } from "@/components/ui/gradient-card";
+import {
+  GradientCard,
+  type GradientCardProps,
+} from "@/components/ui/gradient-card";
 
 // import CustomerQueries from "./Tabs/CustomerQuery";
 // import JobCardCatalogManager from "../CustomerSystem/JobCard/JobCardCatalogManager";
@@ -358,6 +361,7 @@ const BranchManagerDashboard = () => {
             {/* <div className='mt-10 border border-gray-200 rounded-2xl overflow-hidden bg-white shadow-sm p-5'>
               <JobCardCatalogManager />
             </div> */}
+            <br />
             <WhatYouUpload />
           </TabsContent>
           <TabsContent value='operations_type_two' className='mt-0.5'>
